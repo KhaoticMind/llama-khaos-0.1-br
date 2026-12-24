@@ -1,31 +1,36 @@
 # Documentação — llama-khaos-0.1-br
 
-Índice central do projeto, organizado em **pequenos capítulos** para facilitar o estudo passo a passo (de cima para baixo).
+Um guia contínuo, escrito passo a passo, para entender e construir um modelo de linguagem de **~100M parâmetros** em **pt-BR**, compatível com **Llama / GGUF (`llama.cpp`)** e treinado **100% localmente**.
 
-## Comece por aqui
+Os capítulos estão numerados em **ordem de leitura**: cada um responde a uma pergunta que o capítulo anterior deixou no ar.
 
-- [00 — Visão Geral (O Filme Inteiro)](00-visao-geral.md) — mapa completo do pipeline: dados abertos → tokenizador → pré-treinamento → SFT → GGUF (`llama.cpp`).
+---
 
-## Conceitos Fundamentais
+## Prólogo
 
-Pedaços curtos e diretos com a teoria por trás de cada decisão do projeto:
+- **[00 — Visão Geral (O Filme Inteiro)](00-visao-geral.md)**
+  Antes de dar zoom em qualquer peça, veja o pipeline completo de ponta a ponta em uma única página.
 
-1. [01 — O que é um LLM (revisão rápida)](conceitos/01-o-que-e-um-llm.md) — blocos com atenção + MLP, shapes de entrada/saída (`[batch, seq_len]` → `[batch, seq_len, vocab_size]`), logits, embeddings e BPE.
-2. [02 — A conta dos ~100M parâmetros](conceitos/02-conta-dos-100m-parametros.md) — de onde vem cada parâmetro no padrão Llama (embeddings, GQA, SwiGLU, RMSNorm) e orçamento proposto para o `llama-khaos-0.1-br`.
-3. [03 — Arquitetura em ASCII](conceitos/03-arquitetura-em-ascii.md) — diagrama visual completo das 14 camadas e zoom dentro de 1 bloco Transformer (Atenção vs. MLP).
-4. [04 — `batch`, `seq_len` e o fluxo de shapes](conceitos/04-batch-seq-len-e-shapes.md) — o que significa cada dimensão, por que começar com `max_seq_len = 1.024` (e não `16k`) e o shape constante entre camadas.
-5. [05 — Exemplo prático: rastreando 3 frases reais](conceitos/05-exemplo-pratico-3-frases.md) — `batch = 3` do início ao fim, padding vs. packing e como o gabarito é a própria entrada deslocada em 1 token.
-6. [06 — Como funciona um tokenizador BPE](conceitos/06-tokenizador-bpe.md) — por que subpalavras, algoritmo de merges passo a passo, tokens especiais e vantagem de um BPE nativo em pt-BR.
-7. [07 — Dados, Streaming e Shards (`memmap`)](conceitos/07-dados-e-streaming.md) — como treinar BPE e preparar dezenas de GB sem estourar a RAM, usando streaming e shards `uint16`.
+## Parte I — Entendendo a Máquina *(antes de escrever código)*
 
-## Etapas de Construção
+1. **[01 — O que é um LLM](01-o-que-e-um-llm.md)** — blocos de Atenção + MLP, o que entra e o que sai de verdade, logits e por que a tokenização é um passo separado.
+2. **[02 — Arquitetura em ASCII](02-arquitetura-em-ascii.md)** — o desenho completo das 14 camadas e um zoom dentro de 1 bloco Transformer (Atenção vs. MLP).
+3. **[03 — A conta dos ~100M parâmetros](03-conta-dos-100m-parametros.md)** — agora que você viu as caixas, exatamente quantos pesos moram em cada uma delas.
+4. **[04 — `batch`, `seq_len` e o fluxo de shapes](04-batch-seq-len-e-shapes.md)** — as 3 dimensões que atravessam o modelo, por que começar com `max_seq_len = 1.024` e o contrato constante entre camadas.
+5. **[05 — Exemplo prático: rastreando 3 frases reais](05-exemplo-pratico-3-frases.md)** — acompanhando um lote real do início ao fim, *padding* vs. *packing* e como nasce o gabarito.
 
-- [Fontes de dados 100% abertas (pt-BR)](dados-abertos.md) — levantamento de datasets e licenças para pré-treinamento e SFT.
+## Parte II — Do Texto aos Números *(Dados e Tokenizador)*
 
-- *Etapa 2:* Tokenizador nativo em pt-BR (BPE)
-- *Etapa 3:* Pipeline de dados abertos e shards binários
-- *Etapa 4:* Arquitetura Llama modular em PyTorch puro
-- *Etapa 5:* Loop de pré-treinamento
-- *Etapa 6:* Avaliação do modelo base
-- *Etapa 7:* SFT (Supervised Fine-Tuning)
-- *Etapa 8:* Exportação para Hugging Face → GGUF (`llama.cpp`)
+6. **[06 — Como funciona um tokenizador BPE](06-tokenizador-bpe.md)** — por que o texto vira bytes (`0..255`), por que `<unk>` não existe e como os merges evoluem em pt-BR.
+7. **[07 — Dados, Streaming e Shards (`memmap`)](07-dados-e-streaming.md)** — como lidar com dezenas de gigabytes sem estourar a memória RAM e a regra de escala de Chinchilla.
+8. **[08 — Fontes de dados 100% abertas (pt-BR)](08-dados-abertos.md)** — catálogo de datasets, licenças, tamanhos reais e estratégia de pré-treinamento + SFT.
+9. **[09 — Etapa 2: Construindo e testando o tokenizador (`16.384`)](09-etapa-2-tokenizador.md)** — experimento comparativo entre `gigaverbo-v2` e `wikipedia_pt`, avaliado em 5.000 documentos *held-out*.
+
+## Próximos Capítulos *(conforme avançarmos)*
+
+- *Etapa 3:* Pipeline de shards binários (`uint16` / `memmap`) para o pré-treinamento
+- *Etapa 4:* Por dentro da Atenção (Q, K, V, máscara causal, GQA, RoPE) e implementação modular do Llama em PyTorch puro
+- *Etapa 5:* Loop de pré-treinamento (`bf16`, cosine decay, gradient accumulation)
+- *Etapa 6:* Avaliação do modelo base (perplexidade e geração em pt-BR)
+- *Etapa 7:* SFT (Supervised Fine-Tuning) com instruções em pt-BR
+- *Etapa 8:* Exportação para Hugging Face → GGUF e execução local no `llama.cpp`

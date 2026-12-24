@@ -49,10 +49,23 @@ Hardware de referência usado no desenvolvimento:
 - **RAM:** 31 GiB
 - **Python:** 3.13.5
 
+## Arquitetura Alvo (`~100,7M` parâmetros)
+
+| Hiperparâmetro | Valor | Papel |
+| :--- | :---: | :--- |
+| `vocab_size` | `16.384` | BPE nativo em pt-BR (`ByteLevel`) |
+| `hidden_size` | `768` | Dimensão interna (`d_model`) |
+| `num_layers` | `14` | Blocos Transformer (Pre-Norm Llama) |
+| `num_attention_heads` / `num_key_value_heads` | `12` / `4` | GQA 3:1 (`head_dim = 64`) |
+| `intermediate_size` | `2.048` | MLP SwiGLU |
+| `max_seq_len` | `1.024` | Janela de contexto inicial |
+| `tie_word_embeddings` | `True` | Compartilha `embed_tokens` e `lm_head` |
+| **Total exato** | **`100.685.568`** | **~201 MB em `bf16`** |
+
 ## Roadmap
 
 - [x] **Etapa 1:** Setup do repositório, `.venv` local, `docs/00-visao-geral.md` e validação PyTorch/CUDA
-- [ ] **Etapa 2:** Tokenizador nativo em pt-BR (BPE compatível com HF/GGUF)
+- [x] **Etapa 2:** Tokenizador nativo em pt-BR (`16.384`) — ver [`docs/09-etapa-2-tokenizador.md`](docs/09-etapa-2-tokenizador.md) (`4,24 B/tok`, `1,528 tok/palavra`, `100%` round-trip)
 - [ ] **Etapa 3:** Pipeline de dados abertos para pré-treinamento (shards binários/`memmap`)
 - [ ] **Etapa 4:** Arquitetura Llama (~100M) modular em PyTorch puro
 - [ ] **Etapa 5:** Loop de pré-treinamento (`bf16`, cosine decay, gradient accumulation)

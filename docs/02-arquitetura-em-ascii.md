@@ -1,8 +1,12 @@
-# 03 — Arquitetura em ASCII (Onde a Atenção e o MLP entram)
+# 02 — Arquitetura em ASCII
 
-Um mapa visual completo do **`llama-khaos-0.1-br`** mostrando **como as camadas se empilham** e **onde a Atenção entra em relação ao MLP**.
+> **Por que este capítulo existe?** No capítulo anterior vimos que um LLM empilha blocos de Atenção + MLP. Antes de fazer qualquer conta, nada substitui **enxergar o desenho inteiro** e ver exatamente onde cada peça entra.
 
-## 1. O modelo inteiro (de baixo para cima)
+Este é o mapa completo do **`llama-khaos-0.1-br`**.
+
+---
+
+## 1. O modelo inteiro (de cima para baixo)
 
 ```text
   IDs de entrada: [batch, seq_len]
@@ -39,9 +43,9 @@ Um mapa visual completo do **`llama-khaos-0.1-br`** mostrando **como as camadas 
   Logits: [batch, seq_len, 16.384]
 ```
 
-## 2. Zoom dentro de 1 Bloco Transformer (Llama Pre-Norm)
+## 2. Zoom dentro de 1 Bloco Transformer (Llama *Pre-Norm*)
 
-No padrão Llama, a **Atenção sempre vem antes do MLP**, e cada um tem seu próprio `RMSNorm` antes e sua própria conexão residual (`+`) depois:
+No padrão Llama, a **Atenção sempre vem antes do MLP**. Cada um recebe seu próprio `RMSNorm` **antes** e uma soma residual (`+`) **depois**:
 
 ```text
   x  [batch, seq_len, 768]
@@ -88,14 +92,14 @@ No padrão Llama, a **Atenção sempre vem antes do MLP**, e cada um tem seu pr�
 
 ## 3. A intuição: Atenção vs. MLP
 
-Uma forma bem simples de lembrar o papel de cada metade dentro do bloco:
-
-- **Atenção (comunicação *entre* tokens):** olha **horizontalmente** na frase. Cada token pergunta aos tokens anteriores o que é relevante e traz essa informação para si.
-- **MLP (processamento *de cada* token):** olha **verticalmente**, um token por vez (sem enxergar os vizinhos). Ele combina e transforma não-linearmente aquilo que a atenção acabou de coletar.
+- **Atenção (comunicação *entre* tokens):** olha **horizontalmente** na frase. Cada token pergunta aos tokens anteriores o que é relevante e traz esse contexto para si.
+- **MLP (processamento *de cada* token):** olha **verticalmente**, um token por vez (sem ver os vizinhos). Ele combina e transforma de forma não linear aquilo que a atenção acabou de coletar.
 
 Em cada uma das **14 camadas**, o ciclo se repete:
-**reúne contexto (Atenção) → digere/transforma (MLP) → soma no fluxo principal (`+`).**
+**reúne contexto → digere/transforma → soma no fluxo principal (`+`).**
 
 ---
 
-Voltar para o [Índice](../index.md) · Anterior: [02 — A conta dos ~100M parâmetros](02-conta-dos-100m-parametros.md) · Próximo: [04 — `batch`, `seq_len` e o fluxo de shapes](04-batch-seq-len-e-shapes.md)
+**E agora?** Olhando para essas caixas (`embed_tokens`, `Atenção`, `MLP`, `RMSNorm`), surge a pergunta natural: **de onde exatamente vêm os ~100 milhões de parâmetros?**
+
+[← 01 — O que é um LLM](01-o-que-e-um-llm.md) · [Índice](index.md) · **Próximo:** [03 — A conta dos ~100M parâmetros →](03-conta-dos-100m-parametros.md)

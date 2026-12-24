@@ -1,8 +1,8 @@
 # 00 — Visão Geral (O Filme Inteiro)
 
-Antes de mergulhar em matrizes, gradientes e kernels CUDA, vale enxergar o sistema inteiro em **uma única página**.
+Antes de mergulhar em matrizes, gradientes e código, vale enxergar o sistema inteiro em **uma única página**.
 
-O objetivo do **`llama-khaos-0.1-br`** é construir um LLM de **~100M parâmetros** em pt-BR que funciona exatamente como um Llama moderno — capaz de ser salvo em **GGUF** e executado no **`llama.cpp`**.
+O objetivo do **`llama-khaos-0.1-br`** é construir um modelo de linguagem de **~100M parâmetros**, nativamente em **português do Brasil (pt-BR)**, seguindo a arquitetura padrão **Llama** — ou seja, pronto para ser exportado em **GGUF** e executado diretamente no **`llama.cpp`**.
 
 ---
 
@@ -23,62 +23,38 @@ Cada caixa acima vira uma etapa independente, testável e documentada.
 
 ---
 
-## 2. Como Organizamos a Complexidade em 3 Camadas
+## 2. Por que organizar em 3 camadas?
 
-Em vez de misturar conceitos de alto nível com matemática de baixo nível no mesmo arquivo, separamos o projeto em 3 camadas:
+Estudar um LLM pode ficar confuso rápido se misturarmos a visão do processo com matemática de baixo nível no mesmo lugar. Por isso, este repositório é separado em 3 camadas:
 
 | Camada | Pergunta que responde | Onde fica |
 | :--- | :--- | :--- |
 | **1. Visão geral** | *O que o sistema faz e em que ordem?* | `docs/` e `scripts/` |
-| **2. Orquestração** | *Como os dados entram, como o modelo é montado e treinado?* | `src/llama_khaos/model/model.py`, `src/llama_khaos/train/`, `src/llama_khaos/data/` |
+| **2. Orquestração** | *Como os dados entram, como o modelo é montado e treinado?* | `src/llama_khaos/model/model.py`, `train/`, `data/` |
 | **3. Engine (PyTorch puro)** | *Como cada peça funciona por dentro?* | `rmsnorm.py`, `rope.py`, `attention.py`, `mlp.py`, `block.py` |
 
-A montagem do modelo (`model.py`) foi pensada para ser tão clara quanto uma API declarativa (no espírito de um Keras): você vê as peças sendo empilhadas e conectadas, e pode abrir o arquivo de qualquer peça quando quiser dar *zoom*.
+A montagem principal do modelo foi pensada para ser tão clara quanto uma API declarativa (no espírito de um Keras): você vê as camadas sendo empilhadas e conectadas, e pode abrir o arquivo de qualquer peça quando quiser dar *zoom*.
 
 ---
 
-## 3. Anatomia de um Modelo Llama (~100M)
+## 3. Pré-treinamento vs. SFT
 
-Um Llama é uma sequência simples de transformações sobre IDs de tokens:
+Ao longo do projeto, o **mesmo modelo** passa por duas fases de treino:
 
-```text
-IDs de entrada: [batch, seq_len]
-   │
-   ▼
-Embedding (vocabulário -> vetores de dimensão d_model)
-   │
-   ▼
-┌────────────────────────────────────┐
-│  Bloco Transformer (repetido N×)   │
-│   1. RMSNorm                       │
-│   2. Atenção Causal (GQA + RoPE)   │
-│   3. Soma residual (+ entrada)     │
-│   4. RMSNorm                       │
-│   5. MLP com SwiGLU                │
-│   6. Soma residual (+ entrada)     │
-└────────────────────────────────────┘
-   │
-   ▼
-RMSNorm final
-   │
-   ▼
-Cabeça linear (lm_head: vetores -> logits sobre o vocabulário)
-```
-
-A função do modelo inteiro é uma só: **receber uma sequência de tokens e prever a distribuição de probabilidade do próximo token.**
+- **Pré-treinamento (Modelo Base):** lê grandes volumes de texto aberto em pt-BR e aprende gramática, fatos, estilo e coerência tentando prever sempre o próximo token.
+- **SFT (*Supervised Fine-Tuning*):** continua treinando a partir do modelo base, agora em pares de *pergunta → resposta* com template de chat. A diferença é que a **loss é calculada apenas na resposta** — ensinando o modelo a seguir instruções em vez de apenas continuar textos.
 
 ---
 
-## 4. Pré-treinamento vs. SFT
-
-- **Pré-treinamento (Base):** o modelo lê grandes volumes de texto aberto em pt-BR e aprende gramática, fatos, estilo e coerência prevendo sempre o próximo token.
-- **SFT (Supervised Fine-Tuning):** o *mesmo* modelo continua treinando, mas agora em pares de *pergunta → resposta* (com template de chat), e a **loss é calculada apenas na resposta** — ensinando o modelo a seguir instruções em vez de apenas continuar textos.
-
----
-
-## 5. Como Validamos o Entendimento
+## 4. Como validamos cada passo
 
 A cada etapa concluída:
 1. Criamos o módulo pequeno e isolado.
-2. Rodamos um teste rápido (ex.: `check_env.py`, testes de shape, causalidade, loss caindo em um micro-batch).
-3. Registramos métricas e decisões reais em `docs/`.
+2. Rodamos um teste rápido e objetivo (verificação de GPU, shapes, métricas em dados *held-out*, loss caindo em um micro-batch).
+3. Registramos decisões e números reais aqui em `docs/`.
+
+---
+
+**E agora?** Com o mapa inteiro na cabeça, vamos começar pela base: afinal, o que existe dentro de um LLM e o que exatamente entra e sai dele?
+
+[Índice](index.md) · **Próximo:** [01 — O que é um LLM →](01-o-que-e-um-llm.md)
