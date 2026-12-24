@@ -111,4 +111,4 @@ Em [`tests/test_rope.py`](../tests/test_rope.py), provamos duas coisas na práti
 
 **E agora?** Com `config.py`, `rmsnorm.py` e `rope.py` prontos e testados, chegamos à estrela principal: **Peça 4 (`attention.py`)** — a Atenção Causal com GQA (`12 Q / 4 KV`) e SDPA!
 
-[← 14 — Peça 2: `rmsnorm.py`](14-peca-2-rmsnorm.md) · [Índice](index.md)
+[← 14 — Peça 2: `rmsnorm.py`](14-peca-2-rmsnorm.md) · [Índice](index.md) · **Próximo:** [16 — Peça 4: `attention.py` →](16-peca-4-attention.md)

@@ -37,10 +37,11 @@ Os capítulos estão numerados em **ordem de leitura**: cada um responde a uma p
 13. **[13 — Peça 1: `config.py`](13-peca-1-config.md)** — a ficha técnica do `llama-khaos-0.1-br` (`100.685.568` params), validações e compatibilidade com Hugging Face.
 14. **[14 — Peça 2: `rmsnorm.py`](14-peca-2-rmsnorm.md)** — nossa primeira camada neural em PyTorch puro (~15 linhas), mantendo a escala dos vetores estável em `bf16`.
 15. **[15 — Peça 3: `rope.py`](15-peca-3-rope.md)** — rotações posicionais sem pesos treináveis (`cos`/`sin`) que ensinam ordem e distância relativa para `Q` e `K`.
+16. **[16 — Peça 4: `attention.py`](16-peca-4-attention.md)** — Atenção Causal com GQA (`12 Q / 4 KV`), RoPE, SDPA e prova unitária de causalidade.
 
 ## Próximos Capítulos *(conforme avançarmos)*
 
-- *Etapa 4 (próximas peças):* `attention.py` → `mlp.py` → `block.py` → `model.py`
+- *Etapa 4 (próximas peças):* `mlp.py` → `block.py` → `model.py`
 - *Etapa 5:* Loop de pré-treinamento (`bf16`, cosine decay, gradient accumulation)
 - *Etapa 6:* Avaliação do modelo base (perplexidade e geração em pt-BR)
 - *Etapa 7:* SFT (Supervised Fine-Tuning) com instruções em pt-BR
