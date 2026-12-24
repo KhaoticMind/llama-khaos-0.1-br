@@ -27,9 +27,14 @@ Os capítulos estão numerados em **ordem de leitura**: cada um responde a uma p
 9. **[09 — Etapa 2: Construindo e testando o tokenizador (`16.384`)](09-etapa-2-tokenizador.md)** — experimento comparativo entre `gigaverbo-v2` e `wikipedia_pt`, avaliado em 5.000 documentos *held-out*.
 10. **[10 — Etapa 3: Shards binários (`uint16` / `memmap`)](10-etapa-3-shards.md)** — `2,215B` tokens de treino + `0,756B` tokens de validação em `5,53 GiB`, e por que `.bin` puro em `uint16`.
 
+## Parte III — Por Dentro do Motor *(Atenção e Peças do Llama)*
+
+11. **[11 — Como a Atenção "vê" os tokens passados](11-atencao-e-o-passado.md)** — RNN (telefone sem fio) e CNN (janelinha) vs. Atenção (mesa inteira), `Q`, `K`, `V` na prática e a máscara causal (`-∞` no futuro).
+12. **[12 — As 4 peças modernas do Llama](12-pecas-do-llama.md)** — Multi-Head + **GQA** (`12 Q / 4 KV`), **RoPE** (ponteiros de relógio), **RMSNorm** e **SwiGLU** — o mapa exato dos arquivos da Etapa 4.
+
 ## Próximos Capítulos *(conforme avançarmos)*
 
-- *Etapa 4:* Por dentro da Atenção (Q, K, V, máscara causal, GQA, RoPE) e implementação modular do Llama em PyTorch puro
+- *Etapa 4 (código):* Implementação modular do Llama (~100,7M) em PyTorch puro + testes de shape e causalidade
 - *Etapa 5:* Loop de pré-treinamento (`bf16`, cosine decay, gradient accumulation)
 - *Etapa 6:* Avaliação do modelo base (perplexidade e geração em pt-BR)
 - *Etapa 7:* SFT (Supervised Fine-Tuning) com instruções em pt-BR

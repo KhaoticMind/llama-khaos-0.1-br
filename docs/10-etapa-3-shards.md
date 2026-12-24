@@ -61,4 +61,4 @@ O arquivo `.bin` contém **apenas os inteiros `uint16` enfileirados** (2 bytes p
 
 ---
 
-Voltar para o [Índice](index.md) · Anterior: [09 — Etapa 2: Construindo e testando o tokenizador](09-etapa-2-tokenizador.md)
+Voltar para o [Índice](index.md) · Anterior: [09 — Etapa 2: Construindo e testando o tokenizador](09-etapa-2-tokenizador.md) · **Próximo:** [11 — Como a Atenção "vê" os tokens passados →](11-atencao-e-o-passado.md)
