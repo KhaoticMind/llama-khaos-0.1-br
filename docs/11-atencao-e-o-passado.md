@@ -6,21 +6,31 @@
 
 ## 1. O problema antes dos Transformers: como funcionava uma RNN?
 
-Antes de 2017 (*"Attention Is All You Need"*), a forma mais famosa de ler texto com redes neurais era a **RNN (*Recurrent Neural Network* — Rede Neural Recorrente)**.
+Antes de 2017 — ano em que pesquisadores do Google publicaram o famoso artigo científico [*"Attention Is All You Need"*](https://arxiv.org/abs/1706.03762), que inventou a arquitetura **Transformer** — a forma mais comum de ler texto com redes neurais era a **RNN (*Recurrent Neural Network* — Rede Neural Recorrente)**.
 
-Imagine tentar ler um livro inteiro **passando um único post-it de memória** de palavra em palavra:
+Para entender a limitação dela, imagine a frase completa abaixo:
+
+> **`"O cachorro perseguiu o gato porque ele estava com fome."`**
+
+Uma RNN lê essa frase **uma palavra por vez**, em fila. Ela não tem um caderno onde guarda todas as palavras anteriores — ela só tem **um único post-it de tamanho fixo** (uma lista fixa de números, chamada de *estado oculto*, que funciona como a "memória de curto prazo" da rede).
+
+A cada palavra nova, a RNN tenta **escrever a informação nova em cima do que já estava no mesmo post-it**, tentando manter um resumo do passado junto com a palavra atual:
 
 ```text
-  RNN (leitura sequencial — "telefone sem fio"):
-
-  "O" ──▶ [memória 1] ──▶ "cachorro" ──▶ [memória 2] ──▶ ... ──▶ "ele" ──▶ [memória 8]
+  Passo 1: lê "O"          ──▶ escreve [resumo 1] no post-it
+  Passo 2: lê "cachorro"   ──▶ mistura com [resumo 1]  ──▶ reescreve [resumo 2]
+  Passo 3: lê "perseguiu"  ──▶ mistura com [resumo 2]  ──▶ reescreve [resumo 3]
+  Passo 4: lê "o"          ──▶ mistura com [resumo 3]  ──▶ reescreve [resumo 4]
+  Passo 5: lê "gato"       ──▶ mistura com [resumo 4]  ──▶ reescreve [resumo 5]
+  Passo 6: lê "porque"     ──▶ mistura com [resumo 5]  ──▶ reescreve [resumo 6]
+  Passo 7: lê "ele"        ──▶ mistura com [resumo 6]  ──▶ reescreve [resumo 7]
 ```
 
-Uma RNN lê **um token por vez**, em fila. Para entender a 500ª palavra, tudo o que ela sabe sobre a 1ª palavra precisou sobreviver espremido dentro daquele único vetor de memória.
+Percebe o problema? Quando a RNN chega em **`"ele"`** (ou, pior ainda, na 500ª palavra de um texto), ela já escreveu **dezenas ou centenas de vezes uma em cima da outra no mesmo post-it** — no final fica difícil distinguir com clareza o que estava lá por baixo!
 
 Isso causava **dois problemas enormes**:
-1. **Esquecimento (gargalo de memória):** quanto mais longa a frase, mais a informação antiga se perdia no "telefone sem fio".
-2. **Impossível paralelizar na GPU:** para calcular a palavra `10`, a RNN *precisava* esperar terminar a `9`, que esperava a `8`... desperdiçando o poder paralelo das GPUs modernas.
+1. **Esquecimento ("telefone sem fio"):** quanto mais longa a frase, mais o começo vai se borrando e se perdendo.
+2. **Impossível paralelizar na GPU:** para calcular o passo `7` (`"ele"`), a RNN *precisava* esperar terminar o `6`, que esperava o `5`, que esperava o `4`... desperdiçando o poder paralelo das GPUs modernas.
 
 *(Outra tentativa da época eram as **CNNs — Redes Convolucionais**, famosas em imagens: elas conseguiam rodar em paralelo, mas funcionavam como olhar a frase por uma **janelinha pequena**, enxergando só 3 ou 5 palavras vizinhas de cada vez — difícil de conectar um sujeito lá no começo do parágrafo com um verbo no final.)*
 
@@ -28,36 +38,82 @@ Isso causava **dois problemas enormes**:
 
 ## 2. A virada da Atenção: olhar a mesa inteira de uma vez
 
-A **Self-Attention (Auto-Atenção)** resolve os dois problemas com uma ideia genial: **em vez de passar um post-it em fila, colocamos todos os tokens sobre a mesa e deixamos cada token consultar diretamente qualquer token anterior!**
+A **Self-Attention (Auto-Atenção)** resolve os dois problemas com uma ideia genial: **em vez de reescrever um único post-it em fila, colocamos todas as palavras da frase sobre a mesa e deixamos cada palavra consultar diretamente qualquer palavra anterior!**
 
-Pense na frase em português:
-> `"O cachorro perseguiu o gato porque ele estava com fome."`
+Voltando à mesma frase:
+> **`"O cachorro perseguiu o gato porque ele estava com fome."`**
 
-Quando o modelo chega na palavra **`"ele"`**, ele precisa descobrir: *quem é "ele"? O cachorro ou o gato?*
-Na Atenção, **`"ele"`** olha diretamente para `"cachorro"`, `"perseguiu"`, `"gato"`, `"porque"`... sem passar por nenhum telefone sem fio, e **em paralelo para todas as palavras da frase ao mesmo tempo**!
+Quando o modelo processa **`"ele"`**, ele precisa descobrir: *quem é "ele"? O cachorro ou o gato?*
+Na Atenção, **`"ele"`** olha diretamente para `"O"`, `"cachorro"`, `"perseguiu"`, `"o"`, `"gato"`, `"porque"` — **sem telefone sem fio** e **em paralelo para todas as palavras da frase ao mesmo tempo**!
 
 ---
 
-## 3. O que são `Q`, `K` e `V`? (A analogia da biblioteca)
+## 3. Como a Atenção funciona de verdade (`Q`, `K` e `V`)
 
-Para cada token (que já virou um vetor de `768` números), o modelo cria **3 versões especializadas** dele mesmo usando 3 matrizes lineares (`q_proj`, `k_proj`, `v_proj`):
+Lembra que cada token entra na camada como um vetor de **`768` números**?
+Antes de comparar os tokens entre si, o modelo passa cada token por **3 projeções lineares diferentes** (`q_proj`, `k_proj`, `v_proj` — cada uma é só uma multiplicação de matrizes com pesos que a rede aprende durante o treino).
 
-- **`Q` (*Query* — Pergunta / Consulta):** *"O que eu estou procurando agora?"*
-  - Ex.: o token **`"ele"`** faz uma pergunta do tipo: *"estou procurando um ser vivo masculino citado antes que possa sentir fome"*.
-- **`K` (*Key* — Chave / Etiqueta):** *"O que eu tenho para oferecer se alguém me procurar?"*
-  - Ex.: **`"cachorro"`** e **`"gato"`** carregam etiquetas do tipo: *"sou um animal, sujeito/objeto da frase"*.
-- **`V` (*Value* — Valor / Conteúdo):** *"Se você decidir prestar atenção em mim, aqui está a informação que eu te entrego."*
+Assim, **cada token ganha 3 papéis** ao mesmo tempo:
 
-### Como `Q`, `K` e `V` funcionam em 4 passos simples
+- **`Q` (*Query* — o que eu procuro):** representa a "pergunta" daquele token.
+  - Ex.: o vetor `Q` de **`"ele"`** aprende a procurar *"qual sujeito masculino apareceu antes?"*.
+- **`K` (*Key* — minha etiqueta):** representa como aquele token se "anuncia" para os outros.
+  - Ex.: o vetor `K` de **`"cachorro"`** e de **`"gato"`** se anunciam como *"sou um substantivo masculino/animal"*.
+- **`V` (*Value* — o conteúdo que eu entrego):** representa a informação útil daquele token que vale a pena copiar se alguém prestar atenção nele.
 
-1. **Comparar cada `Q` com todas as `K`s (produto escalar `Q · Kᵀ`):**
-   Mede o quanto a pergunta de um token "combina" com a etiqueta de cada outro token. Resultado: uma **tabela `seq_len × seq_len`** de pontuações brutas.
-2. **Escalar por `1 / √head_dim`:**
-   Só divide por `√64 = 8` para os números não ficarem grandes demais (evitando que o `softmax` trave os gradientes).
-3. **Aplicar a Máscara Causal + `softmax`:**
-   Zera a atenção para o **futuro** e transforma cada linha em **pesos percentuais que somam `100%`** (ex.: `"ele"` dá `55%` de atenção para `"cachorro"`, `30%` para `"gato"`, `15%` distribuídos no resto).
-4. **Misturar os `V`s usando esses pesos (`pesos × V`):**
-   O novo vetor de `"ele"` vira uma **média ponderada** dos conteúdos (`V`) dos tokens em que ele prestou mais atenção! Agora `"ele"` carrega dentro de si o contexto de `"cachorro"` e `"gato"`.
+### A conta acontecendo na prática (olhando só para a palavra `"ele"`)
+
+Vamos acompanhar exatamente o que acontece quando calculamos o novo vetor de **`"ele"`**:
+
+**Passo 1 — Medir afinidade (`Q · K`):**
+Pegamos a pergunta **`Q("ele")`** e fazemos o **produto escalar** (multiplicar número por número e somar tudo) com a etiqueta **`K`** de cada palavra anterior.
+- Quanto mais parecidos os vetores `Q` e `K`, **maior** o número resultante (afinidade alta).
+- Resultado: **1 pontuação bruta** para cada palavra anterior!
+
+```text
+  Q("ele") · K("O")         =  0.2
+  Q("ele") · K("cachorro")  =  4.1   <-- combinou muito!
+  Q("ele") · K("perseguiu") =  0.8
+  Q("ele") · K("o")         =  0.1
+  Q("ele") · K("gato")      =  3.5   <-- combinou bastante!
+  Q("ele") · K("porque")    =  0.4
+  Q("ele") · K("ele")       =  1.0
+```
+
+**Passo 2 — Escalar (`÷ √head_dim`):**
+Dividimos essas pontuações por `√64 = 8`. Isso evita que os números fiquem grandes demais antes do próximo passo (o que travaria o aprendizado dos gradientes).
+
+**Passo 3 — Virar porcentagens (`softmax`, depois da máscara causal):**
+O `softmax` transforma essas pontuações em **pesos entre `0%` e `100%`** que somam exatamente `100%` (e a máscara causal garante `0%` para tudo que vem *depois* de `"ele"`):
+
+```text
+  pesos de atenção de "ele":
+    "O"         ->   2%
+    "cachorro"  ->  52%   ◄── maior atenção!
+    "perseguiu" ->   5%
+    "o"         ->   2%
+    "gato"      ->  30%   ◄── segunda maior atenção!
+    "porque"    ->   3%
+    "ele"       ->   6%
+    ("estava", "com", "fome" -> 0%, bloqueados pela máscara causal)
+```
+
+**Passo 4 — Misturar os conteúdos (`pesos × V`):**
+Agora montamos o **novo vetor de `"ele"`** fazendo uma **média ponderada** dos vetores `V` de cada palavra:
+
+```text
+  novo_vetor("ele") = 0.02 * V("O")
+                    + 0.52 * V("cachorro")
+                    + 0.05 * V("perseguiu")
+                    + 0.02 * V("o")
+                    + 0.30 * V("gato")
+                    + 0.03 * V("porque")
+                    + 0.06 * V("ele")
+```
+
+Olha o que aconteceu: **antes da Atenção**, `"ele"` era um pronome genérico que não sabia a quem se referia. **Depois da Atenção**, o vetor de `"ele"` foi atualizado misturando `52%` do conteúdo de `"cachorro"` e `30%` do conteúdo de `"gato"` — agora o MLP e as próximas camadas *sabem* de quem a frase está falando!
+
+*(E isso não acontece só para `"ele"` — a GPU faz essa mesma conta para **todas as palavras da frase ao mesmo tempo**, usando multiplicação de matrizes!)*
 
 ---
 
