@@ -1,0 +1,20 @@
+minha mãe me ama. a minha mãe é uma mãe super legal.
+ela faz todo tipo de comida pra mim. minha mãe é minha companheira e ela faz tudo que eu peço.
+Bom dia! Como posso te ajudar hoje?
+Explique, de forma simples e objetiva, o que é uma rede neural e como ela aprende.
+O Brasil possui uma grande diversidade cultural, geográfica e biológica espalhada por seus cinco biomas principais.
+A constituição brasileira de 1988 estabeleceu direitos fundamentais para todos os cidadãos.
+Não sei se vou conseguir ir amanhã, mas te aviso até às 18h30 pelo WhatsApp.
+Você já testou a nova versão do aplicativo? Achei bem mais rápida e fácil de usar!
+Atenção: ação, coração, exceção, compreensão, pão, órgão, bênção, próximo, técnico, público.
+O número 3,14159 é uma aproximação de pi; 100% de 250 é igual a 250,00.
+Em 24 de dezembro de 2026, o experimento foi executado em uma RTX 5060 Ti com 16 GB de VRAM.
+O modelo llama-khaos-0.1-br tem ~100 milhões de parâmetros e roda localmente em formato GGUF no llama.cpp.
+Para treinar um modelo de linguagem, primeiro tokenizamos o texto em IDs inteiros usando BPE.
+def soma(a: int, b: int) -> int: return a + b
+Qual é a diferença entre pré-treinamento e ajuste fino supervisionado (SFT)?
+A fotossíntese é o processo pelo qual plantas convertem luz solar, água e CO2 em glicose e oxigênio.
+Segundo o relatório trimestral, a receita cresceu 12,4% em comparação ao mesmo período do ano anterior.
+Choveu forte a noite inteira em São Paulo, mas pela manhã o sol apareceu entre nuvens.
+Por favor, resuma o texto abaixo em três tópicos curtos, usando português claro e direto.
+"Quem não arrisca não petisca", já dizia o velho ditado popular.

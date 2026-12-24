@@ -1,0 +1,46 @@
+# Python & ambientes virtuais
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Modelos, checkpoints e exportações (nunca commitar binários grandes)
+checkpoints/
+outputs/
+models/
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.gguf
+
+# Dados brutos e processados (usar scripts reprodutíveis)
+data/raw/
+data/processed/
+data/shards/
+*.jsonl
+*.parquet
+*.arrow
+*.npy
+*.mmap
+
+# Caches e logs locais
+.cache/
+wandb/
+runs/
+*.log
+*.tmp
+
+# Segredos / variáveis locais
+.env
+.env.*
+!.env.example
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
