@@ -94,4 +94,4 @@ Agora tudo se encaixa no nosso desenho modular em camadas:
 
 **E agora?** Toda a teoria essencial está na sua mão! Na próxima etapa vamos **implementar cada arquivo acima em PyTorch puro**, verificar que a contagem bate exatamente **`100.685.568` parâmetros**, e provar com testes unitários que shapes e causalidade funcionam perfeitamente!
 
-[← 11 — Como a Atenção "vê" os tokens passados](11-atencao-e-o-passado.md) · [Índice](index.md)
+[← 11 — Como a Atenção "vê" os tokens passados](11-atencao-e-o-passado.md) · [Índice](index.md) · **Próximo:** [13 — Peça 1: `config.py` →](13-peca-1-config.md)

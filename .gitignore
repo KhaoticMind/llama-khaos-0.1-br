@@ -44,3 +44,6 @@ runs/
 .vscode/
 .idea/
 .DS_Store
+*.swp
+*.swo
+*~

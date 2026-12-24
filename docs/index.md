@@ -32,9 +32,15 @@ Os capítulos estão numerados em **ordem de leitura**: cada um responde a uma p
 11. **[11 — Como a Atenção "vê" os tokens passados](11-atencao-e-o-passado.md)** — RNN (telefone sem fio) e CNN (janelinha) vs. Atenção (mesa inteira), `Q`, `K`, `V` na prática e a máscara causal (`-∞` no futuro).
 12. **[12 — As 4 peças modernas do Llama](12-pecas-do-llama.md)** — Multi-Head + **GQA** (`12 Q / 4 KV`), **RoPE** (ponteiros de relógio), **RMSNorm** e **SwiGLU** — o mapa exato dos arquivos da Etapa 4.
 
+## Parte IV — Construindo o Llama Peça por Peça *(Etapa 4)*
+
+13. **[13 — Peça 1: `config.py`](13-peca-1-config.md)** — a ficha técnica do `llama-khaos-0.1-br` (`100.685.568` params), validações e compatibilidade com Hugging Face.
+14. **[14 — Peça 2: `rmsnorm.py`](14-peca-2-rmsnorm.md)** — nossa primeira camada neural em PyTorch puro (~15 linhas), mantendo a escala dos vetores estável em `bf16`.
+15. **[15 — Peça 3: `rope.py`](15-peca-3-rope.md)** — rotações posicionais sem pesos treináveis (`cos`/`sin`) que ensinam ordem e distância relativa para `Q` e `K`.
+
 ## Próximos Capítulos *(conforme avançarmos)*
 
-- *Etapa 4 (código):* Implementação modular do Llama (~100,7M) em PyTorch puro + testes de shape e causalidade
+- *Etapa 4 (próximas peças):* `attention.py` → `mlp.py` → `block.py` → `model.py`
 - *Etapa 5:* Loop de pré-treinamento (`bf16`, cosine decay, gradient accumulation)
 - *Etapa 6:* Avaliação do modelo base (perplexidade e geração em pt-BR)
 - *Etapa 7:* SFT (Supervised Fine-Tuning) com instruções em pt-BR

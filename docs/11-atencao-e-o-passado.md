@@ -94,6 +94,10 @@ Assim, em cada camada, temos **uma fila de tamanho `seq_len` para `Q`**, **uma f
 
 Antes da Atenção, `"ele"` era um pronome genérico. Depois da Atenção, o post-it de `"ele"` carrega o contexto de `"cachorro"` e `"gato"` — e a GPU faz essa busca para **todos os `seq_len` tokens ao mesmo tempo**!
 
+> **Duas dúvidas muito comuns aqui:**
+> - **Quantos tokens de `V` ele escolhe?** Ele **não** faz um corte fixo (tipo "só os 2 maiores") — ele mistura **todos os tokens anteriores e a si mesmo**. Quem parece "escolhido" apenas recebeu uma porcentagem alta (`52%`, `30%`), enquanto tokens irrelevantes ficam perto de `0%`. Misturar todos suavemente é essencial para a rede conseguir ajustar os pesos aos poucos durante o treino.
+> - **Quem decide onde prestar atenção?** **O próprio treinamento!** No início os pesos são aleatórios e a atenção é bagunçada. A cada erro na previsão do próximo token, o treino ajusta como cada token gera `Q`, `K` e `V` — e regras de português (pronomes, concordância, contexto) emergem **sozinhas**, sem ninguém programar nada à mão.
+
 ---
 
 ## 4. Como a Atenção garante que ninguém espia o futuro (Máscara Causal)
