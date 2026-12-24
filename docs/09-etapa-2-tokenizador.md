@@ -62,4 +62,4 @@ Usamos dois conjuntos que **nenhum** dos 4 tokenizadores viu no treino:
 
 **E agora?** Com o tokenizador validado e congelado, estamos prontos para a **Etapa 3** (converter o corpus de pré-treinamento em shards binários `uint16`/`memmap`) e depois mergulhar **por dentro da Atenção** antes de escrever o Llama em PyTorch puro!
 
-[← 08 — Fontes de dados 100% abertas (pt-BR)](08-dados-abertos.md) · [Índice](index.md)
+[← 08 — Fontes de dados 100% abertas (pt-BR)](08-dados-abertos.md) · [Índice](index.md) · **Próximo:** [10 — Etapa 3: Shards binários (`uint16` / `memmap`) →](10-etapa-3-shards.md)

@@ -25,10 +25,10 @@ Os capítulos estão numerados em **ordem de leitura**: cada um responde a uma p
 7. **[07 — Dados, Streaming e Shards (`memmap`)](07-dados-e-streaming.md)** — como lidar com dezenas de gigabytes sem estourar a memória RAM e a regra de escala de Chinchilla.
 8. **[08 — Fontes de dados 100% abertas (pt-BR)](08-dados-abertos.md)** — catálogo de datasets, licenças, tamanhos reais e estratégia de pré-treinamento + SFT.
 9. **[09 — Etapa 2: Construindo e testando o tokenizador (`16.384`)](09-etapa-2-tokenizador.md)** — experimento comparativo entre `gigaverbo-v2` e `wikipedia_pt`, avaliado em 5.000 documentos *held-out*.
+10. **[10 — Etapa 3: Shards binários (`uint16` / `memmap`)](10-etapa-3-shards.md)** — `2,215B` tokens de treino + `0,756B` tokens de validação em `5,53 GiB`, e por que `.bin` puro em `uint16`.
 
 ## Próximos Capítulos *(conforme avançarmos)*
 
-- *Etapa 3:* Pipeline de shards binários (`uint16` / `memmap`) para o pré-treinamento
 - *Etapa 4:* Por dentro da Atenção (Q, K, V, máscara causal, GQA, RoPE) e implementação modular do Llama em PyTorch puro
 - *Etapa 5:* Loop de pré-treinamento (`bf16`, cosine decay, gradient accumulation)
 - *Etapa 6:* Avaliação do modelo base (perplexidade e geração em pt-BR)
