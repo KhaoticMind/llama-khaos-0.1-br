@@ -64,3 +64,7 @@ Os capítulos estão numerados em **ordem de leitura**: cada um responde a uma p
 
 - **Marco A:** Pré-treinamento completo na RTX 5060 Ti (`bf16`) → Avaliação + GGUF do **Modelo Base**
 - **Marco B:** Execução do SFT sobre o Modelo Base → GGUF **Chat/SFT** quantizado (`Q8_0` / `Q4_K_M`) → Comparação lado a lado **Base vs. SFT**!
+
+## Apêndice — Laboratório de Ideias *(pós-v1)*
+
+- **[Experimentos Futuros (`v2` e Mini-Lab `20M`)](experimentos-futuros.md)** — caderno de ideias arquiteturais (Looped Transformer com `RMSNorm` por volta, skip direto de `x0`, residual de 2ª ordem, *Depth-wise RNN*, atenção híbrida, MoE) e mapa de escala (`0.3B`–`1B`).
