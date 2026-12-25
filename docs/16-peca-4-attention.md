@@ -130,4 +130,4 @@ Em [`tests/test_attention.py`](../tests/test_attention.py), escrevemos um teste 
 
 **E agora?** A primeira metade do Bloco Transformer está pronta e provada! Vamos construir a segunda metade — **Peça 5 (`mlp.py`)**: o MLP **SwiGLU**, onde moram ~66% dos parâmetros do modelo!
 
-[← 15 — Peça 3: `rope.py`](15-peca-3-rope.md) · [Índice](index.md)
+[← 15 — Peça 3: `rope.py`](15-peca-3-rope.md) · [Índice](index.md) · **Próximo:** [17 — Peça 5: `mlp.py` →](17-peca-5-mlp.md)

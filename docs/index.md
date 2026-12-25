@@ -38,11 +38,13 @@ Os capítulos estão numerados em **ordem de leitura**: cada um responde a uma p
 14. **[14 — Peça 2: `rmsnorm.py`](14-peca-2-rmsnorm.md)** — nossa primeira camada neural em PyTorch puro (~15 linhas), mantendo a escala dos vetores estável em `bf16`.
 15. **[15 — Peça 3: `rope.py`](15-peca-3-rope.md)** — rotações posicionais sem pesos treináveis (`cos`/`sin`) que ensinam ordem e distância relativa para `Q` e `K`.
 16. **[16 — Peça 4: `attention.py`](16-peca-4-attention.md)** — Atenção Causal com GQA (`12 Q / 4 KV`), RoPE, SDPA e prova unitária de causalidade.
+17. **[17 — Peça 5: `mlp.py`](17-peca-5-mlp.md)** — MLP SwiGLU (`gate_proj`, `up_proj`, `down_proj`), o "portão inteligente" onde moram ~66% dos parâmetros.
+18. **[18 — Peça 6: `block.py`](18-peca-6-block.md)** — 1 Bloco Transformer completo em 2 linhas, a "autoestrada residual" (`x + ...`) e por que *Pre-Norm*.
+19. **[19 — Peça 7: `model.py`](19-peca-7-model.md)** — montagem completa do `llama-khaos-0.1-br` (`100.685.568` params), prova de paridade 1:1 com Hugging Face e smoke test em `bf16` na GPU.
 
 ## Próximos Capítulos *(conforme avançarmos)*
 
-- *Etapa 4 (próximas peças):* `mlp.py` → `block.py` → `model.py`
-- *Etapa 5:* Loop de pré-treinamento (`bf16`, cosine decay, gradient accumulation)
+- *Etapa 5:* Loop de pré-treinamento (`bf16`, AdamW, cosine decay, gradient accumulation e checkpoints)
 - *Etapa 6:* Avaliação do modelo base (perplexidade e geração em pt-BR)
 - *Etapa 7:* SFT (Supervised Fine-Tuning) com instruções em pt-BR
 - *Etapa 8:* Exportação para Hugging Face → GGUF e execução local no `llama.cpp`
