@@ -67,4 +67,4 @@ Os capítulos estão numerados em **ordem de leitura**: cada um responde a uma p
 
 ## Apêndice — Laboratório de Ideias *(pós-v1)*
 
-- **[Experimentos Futuros (`v2` e Mini-Lab `20M`)](experimentos-futuros.md)** — caderno de ideias arquiteturais (Looped Transformer com `RMSNorm` por volta, skip direto de `x0`, residual de 2ª ordem, *Depth-wise RNN*, atenção híbrida, MoE) e mapa de escala (`0.3B`–`1B`).
+- **[Experimentos Futuros (`v2` e Mini-Lab `20M`)](experimentos-futuros.md)** — caderno de ideias arquiteturais (Looped Transformer com `RMSNorm` por volta, skip direto de `x0`, residual de 2ª ordem, *Depth-wise RNN*, atenção híbrida, MoE, *reasoning*, *reasoning effort* e visão multimodal) e mapa de escala (`0.3B`–`1B`).

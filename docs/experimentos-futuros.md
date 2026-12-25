@@ -62,6 +62,22 @@ Antes de gastar 12 horas (ou créditos de nuvem) numa arquitetura nova, a regra 
 - **Ideia:** manter `Attention (Q/K/V/O)` compartilhada e substituir o `MLP` de cada camada por `Router (Linear + Softmax) → Top-K` de `N` MLPs (opcionalmente + 1 *Shared Expert* fixo).
 - **Nota:** mais indicado para escalas maiores (`>= 300M–1B` totais), mas vale um protótipo didático no mini-lab para estudar *load balancing loss* na prática.
 
+### Experimento 7 — *Reasoning* (`<|think|>`) e *Reasoning Effort* (esforço controlável)
+- **Ideia (Raciocínio explícito):** ensinar o modelo a "pensar no rascunho" antes de responder, separando o raciocínio da resposta final com tags dedicadas (`<|think|> ... </|think|>`), via **SFT de raciocínio** (lógica, aritmética e interpretação passo a passo em pt-BR) e, futuramente, **GRPO / RLVR** (*Reinforcement Learning* com gabarito verificável automaticamente, ex.: contas matemáticas).
+- **Ideia (*Reasoning Effort* — `low` / `medium` / `high`):** controlar quanto o modelo "pensa" antes de responder usando 3 técnicas complementares:
+  1. **Tag de esforço no SFT:** treinar com exemplos curtos, médios e longos de `<|think|>` condicionados a um sinal no prompt (ex.: `<|effort:low|>`, `<|effort:medium|>`, `<|effort:high|>`).
+  2. ***Budget Forcing* na inferência:** impor um limite de tokens de pensamento (no modo `low`, força o fechamento `</|think|>` cedo; no modo `high`, se tentar parar cedo demais, injeta `"Espere, vamos conferir..."` para continuar raciocinando).
+  3. **Integração com o Experimento 1 (*Looped Transformer*):** combinar pensamento em texto (`<|think|>`) com esforço latente (`k` voltas no bloco recorrente).
+
+### Experimento 8 — Suporte a Visão (*Vision-Language Model* / Multimodal)
+- **Ideia (arquitetura estilo LLaVA / `mmproj`):** adicionar "olhos" ao `llama-khaos` sem precisar re-treinar o modelo de linguagem do zero:
+  1. **Encoder visual congelado** (ex.: **SigLIP** ou **CLIP ViT** leve) que transforma uma imagem em uma sequência de vetores (*visual patches*).
+  2. **Projetor multimodal (`mmproj` — um MLP simples de 2 camadas)** que projeta esses vetores visuais para o `hidden_size` (`768`) do nosso Llama, entrando como "tokens de imagem" antes do texto do usuário.
+- **Treino em 2 estágios (factível na RTX 5060 Ti!):**
+  - *Estágio 1 (Alinhamento):* congela encoder visual e LLM; treina **só o `mmproj`** em pares `(imagem, legenda em pt-BR)`.
+  - *Estágio 2 (SFT visual):* ajusta `mmproj` + LLM em perguntas e respostas sobre imagens em pt-BR.
+- **Compatibilidade `llama.cpp`:** esse é exatamente o padrão suportado nativamente pelo `llama.cpp` com arquivo **`mmproj-f16.gguf`** acoplado ao `.gguf` do LLM!
+
 ---
 
 ## 3. Mapa de Escala Futura (além do `0.1B`)
