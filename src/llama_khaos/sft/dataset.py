@@ -1,14 +1,16 @@
-"""Dataset SFT com filtro de qualidade (`instruct_int_score >= 4`) e padding dinâmico (`-100`).
+"""Dataset SFT com filtro de qualidade (`instruct_int_score >= 4`), arrays compactos e bucketing.
 
 Diferente do pré-treinamento (onde fazemos *packing* contínuo de textos), no SFT cada
-conversa é um exemplo completo. Para agrupar conversas de tamanhos diferentes em um lote
-`[batch, max_len_do_lote]`, completamos:
-- `input_ids` com `pad_id` (`<|pad|>`)
-- `targets`   com `IGNORE_INDEX = -100` (o modelo nunca paga erro no padding!)
+conversa é um exemplo completo. Para economizar RAM e computação:
+- Armazenamos cada exemplo em `np.uint16` (`input_ids`) e `np.int32` (`targets`, que
+  precisa guardar `IGNORE_INDEX = -100`), reduzindo ~10x o consumo de RAM vs. listas Python.
+- Agrupamos conversas de tamanhos parecidos (*length bucketing*) antes do *padding dinâmico*,
+  evitando desperdiçar computação com `<|pad|>` e `-100`.
 """
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
@@ -18,6 +20,8 @@ from tokenizers import Tokenizer
 
 from llama_khaos.sft.format import IGNORE_INDEX, encode_chat_example
 
+SFTExample = tuple[np.ndarray, np.ndarray]
+
 
 def load_sft_examples(
     parquet_paths: list[Path],
@@ -25,9 +29,9 @@ def load_sft_examples(
     max_seq_len: int = 1_024,
     min_instruct_score: int = 4,
     max_examples: int | None = None,
-) -> list[tuple[list[int], list[int]]]:
-    """Lê conversas de `.parquet`, filtra por qualidade/comprimento e aplica máscara `-100`."""
-    examples: list[tuple[list[int], list[int]]] = []
+) -> list[SFTExample]:
+    """Lê conversas de `.parquet`, filtra por qualidade/comprimento e compacta em NumPy."""
+    examples: list[SFTExample] = []
 
     for path in parquet_paths:
         if not path.exists():
@@ -53,7 +57,13 @@ def load_sft_examples(
                     max_seq_len=max_seq_len,
                 )
                 if encoded is not None:
-                    examples.append(encoded)
+                    x_ids, y_ids = encoded
+                    examples.append(
+                        (
+                            np.asarray(x_ids, dtype=np.uint16),
+                            np.asarray(y_ids, dtype=np.int32),
+                        )
+                    )
                     if max_examples is not None and len(examples) >= max_examples:
                         return examples
 
@@ -61,10 +71,10 @@ def load_sft_examples(
 
 
 def split_train_val(
-    examples: list[tuple[list[int], list[int]]],
+    examples: list[SFTExample],
     val_ratio: float = 0.02,
     seed: int = 42,
-) -> tuple[list[tuple[list[int], list[int]]], list[tuple[list[int], list[int]]]]:
+) -> tuple[list[SFTExample], list[SFTExample]]:
     """Embaralha de forma determinística e separa treino vs. validação SFT."""
     if len(examples) < 2:
         raise ValueError("São necessários pelo menos 2 exemplos SFT para separar treino e val.")
@@ -78,8 +88,39 @@ def split_train_val(
     return train_examples, val_examples
 
 
+def build_length_grouped_order(
+    examples: Sequence[tuple[Sequence[int] | np.ndarray, Sequence[int] | np.ndarray]],
+    batch_size: int,
+    rng: np.random.Generator,
+    bucket_mult: int = 50,
+) -> list[int]:
+    """Agrupa conversas de tamanhos parecidos (*length bucketing*) preservando aleatoriedade.
+
+    1. Embaralha todos os índices da época;
+    2. Divide em "megalotes" de `batch_size * bucket_mult` exemplos e ordena cada um por tamanho;
+    3. Fatia em micro-lotes de `batch_size` (conversas quase do mesmo tamanho → menos padding!);
+    4. Embaralha a ordem dos micro-lotes para o otimizador ver variedade ao longo da época.
+    """
+    n = len(examples)
+    if n == 0:
+        return []
+
+    perm = rng.permutation(n).tolist()
+    megabatch_size = max(batch_size, batch_size * bucket_mult)
+
+    micro_batches: list[list[int]] = []
+    for start in range(0, n, megabatch_size):
+        chunk = perm[start : start + megabatch_size]
+        chunk.sort(key=lambda idx: len(examples[idx][0]))
+        for b in range(0, len(chunk), batch_size):
+            micro_batches.append(chunk[b : b + batch_size])
+
+    batch_order = rng.permutation(len(micro_batches)).tolist()
+    return [idx for b_idx in batch_order for idx in micro_batches[b_idx]]
+
+
 def collate_sft_batch(
-    batch: list[tuple[list[int], list[int]]],
+    batch: Sequence[tuple[Sequence[int] | np.ndarray, Sequence[int] | np.ndarray]],
     pad_id: int,
     device: str | torch.device = "cpu",
 ) -> tuple[torch.Tensor, torch.Tensor]:
@@ -96,7 +137,7 @@ def collate_sft_batch(
 
     for i, (x_ids, y_ids) in enumerate(batch):
         n = len(x_ids)
-        x_tensor[i, :n] = torch.tensor(x_ids, dtype=torch.long)
-        y_tensor[i, :n] = torch.tensor(y_ids, dtype=torch.long)
+        x_tensor[i, :n] = torch.as_tensor(x_ids, dtype=torch.long)
+        y_tensor[i, :n] = torch.as_tensor(y_ids, dtype=torch.long)
 
     return x_tensor.to(device), y_tensor.to(device)

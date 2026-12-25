@@ -4,13 +4,19 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
+import pytest
 import torch
 from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
 
 from llama_khaos.model import LlamaConfig, LlamaForCausalLM
-from llama_khaos.sft.dataset import collate_sft_batch, load_sft_examples
+from llama_khaos.sft.dataset import (
+    build_length_grouped_order,
+    collate_sft_batch,
+    load_sft_examples,
+)
 from llama_khaos.sft.format import IGNORE_INDEX, encode_chat_example
 from llama_khaos.sft.trainer import SFTConfig, run_sft
 from llama_khaos.tokenizer.train_bpe import SPECIAL_TOKENS
@@ -152,3 +158,33 @@ def test_end_to_end_cpu_sft_filters_score_and_trains_from_base_checkpoint(tmp_pa
     assert res["final_step"] > 0
     assert (sft_out / "best.pt").exists()
     assert (sft_out / "latest.pt").exists()
+
+    # Retomada SFT: erro se arquivo não existir, e avança normalmente quando existe
+    with pytest.raises(FileNotFoundError):
+        run_sft(sft_cfg, resume_from=tmp_path / "nao_existe.pt")
+
+    sft_cfg.epochs = 4
+    res2 = run_sft(sft_cfg, resume_from=sft_out / "latest.pt")
+    assert res2["final_step"] > res["final_step"]
+
+
+def test_length_grouped_order_preserves_indices_and_reduces_padding() -> None:
+    """Garante que o bucketing por tamanho preserva todos os exemplos e agrupa tamanhos."""
+    # Metade curtos (len 10), metade longos (len 100)
+    examples = [
+        (
+            np.zeros(10 if i % 2 == 0 else 100, dtype=np.uint16),
+            np.zeros(10 if i % 2 == 0 else 100, dtype=np.int32),
+        )
+        for i in range(40)
+    ]
+    rng = np.random.default_rng(123)
+    order = build_length_grouped_order(examples, batch_size=4, rng=rng, bucket_mult=10)
+    assert sorted(order) == list(range(40))
+
+    # Cada micro-lote de 4 exemplos deve ter todos do mesmo tamanho (0 desperdício de padding!)
+    wasted_tokens = 0
+    for i in range(0, len(order), 4):
+        lens = [len(examples[idx][0]) for idx in order[i : i + 4]]
+        wasted_tokens += sum(max(lens) - length for length in lens)
+    assert wasted_tokens == 0

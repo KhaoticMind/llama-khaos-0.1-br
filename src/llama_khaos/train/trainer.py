@@ -129,7 +129,11 @@ def pretrain(
 
     start_step = 0
     best_val_loss = float("inf")
-    if resume_from is not None and resume_from.exists():
+    if resume_from is not None:
+        if not resume_from.exists():
+            raise FileNotFoundError(
+                f"Checkpoint para retomada (--resume) não encontrado: {resume_from}"
+            )
         ckpt = torch.load(resume_from, map_location=train_cfg.device, weights_only=False)
         model.load_state_dict(ckpt["model_state_dict"])
         optimizer.load_state_dict(ckpt["optimizer_state_dict"])

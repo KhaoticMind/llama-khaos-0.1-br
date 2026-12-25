@@ -52,6 +52,12 @@ def main() -> None:
         help="Opcional: limita quantidade de conversas (útil para smoke tests).",
     )
     parser.add_argument("--device", type=str, default="cuda", help="Dispositivo ('cuda' ou 'cpu').")
+    parser.add_argument(
+        "--resume",
+        type=Path,
+        default=None,
+        help="Opcional: retoma SFT a partir de um checkpoint `.pt` anterior (ex.: latest.pt).",
+    )
     args = parser.parse_args()
 
     cfg = SFTConfig(
@@ -68,7 +74,7 @@ def main() -> None:
         max_examples=args.max_examples,
         device=args.device,
     )
-    summary = run_sft(cfg)
+    summary = run_sft(cfg, resume_from=args.resume)
     print(f"\nSFT finalizado: {summary}")
 
 

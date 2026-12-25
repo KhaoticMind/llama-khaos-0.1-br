@@ -62,8 +62,12 @@ Os capítulos estão numerados em **ordem de leitura**: cada um responde a uma p
 
 ## Parte VIII — Treinamento em Escala e Comparação Final *(próximas entregas)*
 
-- **Marco A:** Pré-treinamento completo na RTX 5060 Ti (`bf16`) → Avaliação + GGUF do **Modelo Base**
+- **Marco A:** Pré-treinamento completo na RTX 5060 Ti (`bf16` + `--compile`) → Avaliação + GGUF do **Modelo Base**
 - **Marco B:** Execução do SFT sobre o Modelo Base → GGUF **Chat/SFT** quantizado (`Q8_0` / `Q4_K_M`) → Comparação lado a lado **Base vs. SFT**!
+
+## Parte IX — Benchmark Pós-SFT *(avaliação justa em pt-BR)*
+
+- **Avaliação em tarefas pt-BR (estilo *Poeta*) e *bits-per-byte* (`BPB`):** comparação reprodutível do `llama-khaos-0.1-br` (Base e SFT) contra referências abertas em pt-BR (como *TeenyTinyLlama*, *Tucano* e *slm-pt100m*), evitando comparações inválidas de perplexidade entre tokenizadores distintos.
 
 ## Apêndice — Laboratório de Ideias *(pós-v1)*
 

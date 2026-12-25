@@ -14,7 +14,13 @@ import torch
 from tokenizers import Tokenizer
 
 from llama_khaos.model import LlamaConfig, LlamaForCausalLM
-from llama_khaos.sft.dataset import collate_sft_batch, load_sft_examples, split_train_val
+from llama_khaos.sft.dataset import (
+    SFTExample,
+    build_length_grouped_order,
+    collate_sft_batch,
+    load_sft_examples,
+    split_train_val,
+)
 from llama_khaos.sft.format import format_prompt_for_inference
 from llama_khaos.train.optim import build_adamw_optimizer, get_cosine_lr
 
@@ -64,7 +70,7 @@ class SFTConfig:
 @torch.no_grad()
 def evaluate_sft_loss(
     model: LlamaForCausalLM,
-    val_examples: list[tuple[list[int], list[int]]],
+    val_examples: list[SFTExample],
     batch_size: int,
     max_batches: int,
     pad_id: int,
@@ -113,29 +119,34 @@ def _save_sft_checkpoint(
     model: LlamaForCausalLM,
     optimizer: torch.optim.Optimizer,
     step: int,
+    epoch: int,
     best_val_loss: float,
     model_cfg: LlamaConfig,
     sft_cfg: SFTConfig,
+    rng: np.random.Generator,
 ) -> None:
-    """Salva checkpoint SFT no mesmo formato compatível com generate.py / export_gguf.py."""
+    """Salva checkpoint SFT atômico (compatível com generate.py, export_gguf.py e --resume)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".pt.part")
-    torch.save(
-        {
-            "step": step,
-            "best_val_loss": best_val_loss,
-            "model_config": model_cfg.to_hf_config_dict(),
-            "sft_config": sft_cfg.to_dict(),
-            "model_state_dict": model.state_dict(),
-            "optimizer_state_dict": optimizer.state_dict(),
-        },
-        tmp,
-    )
+    payload = {
+        "step": step,
+        "epoch": epoch,
+        "best_val_loss": best_val_loss,
+        "model_config": model_cfg.to_hf_config_dict(),
+        "sft_config": sft_cfg.to_dict(),
+        "model_state_dict": model.state_dict(),
+        "optimizer_state_dict": optimizer.state_dict(),
+        "rng_state": rng.bit_generator.state,
+        "torch_rng_state": torch.get_rng_state(),
+    }
+    if sft_cfg.device.startswith("cuda") and torch.cuda.is_available():
+        payload["cuda_rng_state"] = torch.cuda.get_rng_state()
+    torch.save(payload, tmp)
     tmp.replace(path)
 
 
-def run_sft(sft_cfg: SFTConfig) -> dict:
-    """Executa o ajuste fino supervisionado (SFT) a partir do checkpoint base."""
+def run_sft(sft_cfg: SFTConfig, resume_from: Path | None = None) -> dict:
+    """Executa o ajuste fino supervisionado (SFT) a partir do checkpoint base (ou --resume)."""
     torch.manual_seed(sft_cfg.seed)
     if sft_cfg.device.startswith("cuda"):
         torch.cuda.manual_seed(sft_cfg.seed)
@@ -166,6 +177,31 @@ def run_sft(sft_cfg: SFTConfig) -> dict:
         use_fused=sft_cfg.device.startswith("cuda"),
     )
 
+    rng = np.random.default_rng(sft_cfg.seed)
+    global_step = 0
+    best_val_loss = float("inf")
+    if resume_from is not None:
+        if not resume_from.exists():
+            raise FileNotFoundError(
+                f"Checkpoint SFT para retomada (--resume) não encontrado: {resume_from}"
+            )
+        ckpt = torch.load(resume_from, map_location=sft_cfg.device, weights_only=False)
+        model.load_state_dict(ckpt["model_state_dict"])
+        optimizer.load_state_dict(ckpt["optimizer_state_dict"])
+        global_step = int(ckpt["step"])
+        best_val_loss = float(ckpt.get("best_val_loss", float("inf")))
+        if "rng_state" in ckpt:
+            rng.bit_generator.state = ckpt["rng_state"]
+        if "torch_rng_state" in ckpt:
+            torch.set_rng_state(ckpt["torch_rng_state"].cpu())
+        if (
+            "cuda_rng_state" in ckpt
+            and sft_cfg.device.startswith("cuda")
+            and torch.cuda.is_available()
+        ):
+            torch.cuda.set_rng_state(ckpt["cuda_rng_state"].cpu())
+        print(f"Retomando SFT de {resume_from} (step={global_step}, best_val={best_val_loss:.4f})")
+
     use_autocast = sft_cfg.use_bf16 and sft_cfg.device.startswith("cuda")
     autocast_ctx = (
         torch.amp.autocast(device_type="cuda", dtype=torch.bfloat16)
@@ -190,15 +226,19 @@ def run_sft(sft_cfg: SFTConfig) -> dict:
         f"  Dispositivo:     {sft_cfg.device} (bf16={use_autocast})"
     )
 
-    rng = np.random.default_rng(sft_cfg.seed)
-    global_step = 0
-    best_val_loss = float("inf")
     last_train_loss = float("nan")
     model.train()
 
-    for epoch in range(1, sft_cfg.epochs + 1):
-        order = rng.permutation(len(train_examples))
+    start_epoch = (global_step // steps_per_epoch) + 1
+    skip_steps_in_first_epoch = global_step % steps_per_epoch
+
+    for epoch in range(start_epoch, sft_cfg.epochs + 1):
+        order = build_length_grouped_order(
+            train_examples, batch_size=sft_cfg.micro_batch_size, rng=rng
+        )
         cursor = 0
+        if epoch == start_epoch and skip_steps_in_first_epoch > 0:
+            cursor = min(len(order), skip_steps_in_first_epoch * effective_batch)
         t0 = time.perf_counter()
 
         while cursor < len(order):
@@ -214,7 +254,7 @@ def run_sft(sft_cfg: SFTConfig) -> dict:
 
             optimizer.zero_grad(set_to_none=True)
             accum_loss = 0.0
-            micro_batches: list[list[tuple[list[int], list[int]]]] = []
+            micro_batches: list[list[SFTExample]] = []
 
             for _ in range(sft_cfg.grad_accum_steps):
                 if cursor >= len(order):
@@ -296,19 +336,34 @@ def run_sft(sft_cfg: SFTConfig) -> dict:
                         model,
                         optimizer,
                         global_step,
+                        epoch,
                         best_val_loss,
                         model_cfg,
                         sft_cfg,
+                        rng,
                     )
+                _save_sft_checkpoint(
+                    sft_cfg.output_dir / "latest.pt",
+                    model,
+                    optimizer,
+                    global_step,
+                    epoch,
+                    best_val_loss,
+                    model_cfg,
+                    sft_cfg,
+                    rng,
+                )
 
     _save_sft_checkpoint(
         sft_cfg.output_dir / "latest.pt",
         model,
         optimizer,
         global_step,
+        sft_cfg.epochs,
         best_val_loss,
         model_cfg,
         sft_cfg,
+        rng,
     )
     return {
         "final_step": global_step,

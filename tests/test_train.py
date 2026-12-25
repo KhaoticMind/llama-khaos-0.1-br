@@ -210,3 +210,36 @@ def test_evaluate_loss_is_deterministic_on_fixed_batches(tmp_path: Path) -> None
     val2 = evaluate_loss(model, sampler, batch_size=4, num_batches=5, device="cpu",
                          autocast_ctx=nullcontext(), eval_seed=777)
     assert val1 == val2
+
+
+def test_resume_raises_when_checkpoint_missing(tmp_path: Path) -> None:
+    """Passar --resume apontando para arquivo inexistente deve falhar em vez de zerar o treino."""
+    data = np.arange(512, dtype=np.uint16) % 32
+    train_bin = tmp_path / "train.bin"
+    val_bin = tmp_path / "val.bin"
+    data.tofile(train_bin)
+    data.tofile(val_bin)
+
+    model_cfg = LlamaConfig(
+        vocab_size=32,
+        max_position_embeddings=32,
+        hidden_size=32,
+        intermediate_size=64,
+        num_hidden_layers=2,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+    )
+    train_cfg = PretrainConfig(
+        train_bin=train_bin,
+        val_bin=val_bin,
+        tokenizer_path=tmp_path / "missing.json",
+        output_dir=tmp_path / "ckpt",
+        seq_len=16,
+        micro_batch_size=2,
+        grad_accum_steps=1,
+        max_steps=2,
+        device="cpu",
+        use_bf16=False,
+    )
+    with pytest.raises(FileNotFoundError):
+        pretrain(model_cfg, train_cfg, resume_from=tmp_path / "nao_existe.pt")

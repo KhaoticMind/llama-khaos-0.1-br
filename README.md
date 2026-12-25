@@ -26,8 +26,9 @@ llama-khaos-0.1-br/
 │       ├── data/           # Download, limpeza e shards binários
 │       ├── export/         # Conversão para Hugging Face / GGUF
 │       ├── model/          # Blocos Llama isolados + montagem geral
+│       ├── sft/            # Template de chat, máscara -100, bucketing e SFT
 │       ├── tokenizer/      # Tokenizador BPE nativo em pt-BR
-│       └── train/          # Loop de pré-treinamento e SFT
+│       └── train/          # Loop de pré-treinamento e otimizador
 ├── tests/                  # Testes unitários rápidos (shapes, causalidade, etc.)
 ├── AGENTS.md               # Decisões e diretrizes do projeto
 └── pyproject.toml          # Dependências e configuração do projeto (uv)
@@ -39,9 +40,11 @@ Configurado com `.venv` local via [`uv`](https://docs.astral.sh/uv/):
 
 ```bash
 uv venv
-uv sync
+uv sync --extra data --extra dev
 uv run python scripts/check_env.py
 ```
+
+*(Use `--extra data` para baixar/processar datasets e `--extra dev` para rodar `pytest` e `ruff`.)*
 
 Hardware de referência usado no desenvolvimento:
 - **GPU:** NVIDIA GeForce RTX 5060 Ti (16 GB VRAM)
@@ -66,10 +69,13 @@ Hardware de referência usado no desenvolvimento:
 
 - [x] **Parte I–II:** Setup, `.venv`, tokenizador BPE nativo em pt-BR (`16.384`, `4,24 B/tok`, `100%` round-trip) e shards `uint16`/`memmap` (`2,215B` treino + `0,756B` validação) — [`docs/00`](docs/00-visao-geral.md) .. [`docs/10`](docs/10-etapa-3-shards.md)
 - [x] **Parte III–IV:** Arquitetura Llama (`100.685.568` parâmetros) modular em PyTorch puro com paridade 1:1 com `transformers.LlamaForCausalLM` — [`docs/11`](docs/11-atencao-e-o-passado.md) .. [`docs/19`](docs/19-peca-7-model.md)
-- [x] **Parte V:** Loop de pré-treinamento modular (`bf16`, AdamW, cosine decay, `resume` determinístico) — validado na RTX 5060 Ti a **`31,2k tok/s`** e **`7,82 GiB` VRAM** — [`docs/20`](docs/20-treino-1-config.md) .. [`docs/23`](docs/23-treino-4-trainer.md)
+- [x] **Parte V:** Loop de pré-treinamento modular (`bf16`, AdamW, cosine decay, `resume` determinístico) — validado na RTX 5060 Ti:
+  - *Eager* (sem `--compile`): **`31,2k tok/s`**, **`7,82 GiB` VRAM** (~`17,8 h` p/ `2B` tokens)
+  - Com `--compile` (Triton/Inductor): **`45k–49k tok/s`**, **`5,44 GiB` VRAM** (~`11–12 h` p/ `2B` tokens) — [`docs/20`](docs/20-treino-1-config.md) .. [`docs/23`](docs/23-treino-4-trainer.md)
 - [x] **Parte VI:** Geração (`scripts/generate.py`) + Exportação Hugging Face → GGUF validada ao vivo no `llama.cpp` (`192,65 MiB`, `104,37 tok/s` em CPU) — [`docs/24`](docs/24-etapa-6-geracao.md) .. [`docs/25`](docs/25-exportacao-hf-e-gguf.md)
-- [x] **Parte VII:** Pipeline completo de SFT em pt-BR (`Polygl0t/gigaverbo-v2-sft`, máscara `-100`, *padding dinâmico*, `chat_template` Jinja2) — [`docs/26`](docs/26-sft-1-template-e-mascara.md) .. [`docs/28`](docs/28-sft-3-treino-sft.md)
+- [x] **Parte VII:** Pipeline completo de SFT em pt-BR (`Polygl0t/gigaverbo-v2-sft`, máscara `-100`, arrays compactos, *length bucketing*, `--resume`, `chat_template` Jinja2) — [`docs/26`](docs/26-sft-1-template-e-mascara.md) .. [`docs/28`](docs/28-sft-3-treino-sft.md)
 - [ ] **Parte VIII (execução em escala):** Pré-treinamento completo do **Modelo Base** na RTX 5060 Ti → GGUF Base → Execução do **SFT** → Comparação **Base vs. SFT**!
+- [ ] **Parte IX (Benchmark pós-SFT):** Avaliação padronizada em tarefas pt-BR (estilo *Poeta* / *bits-per-byte*) comparando `llama-khaos-0.1-br` (Base e SFT) com referências abertas em pt-BR (como *TeenyTinyLlama*, *Tucano* e *slm-pt100m*), sem misturar perplexidades de tokenizadores diferentes.
 
 ## Licença
 
