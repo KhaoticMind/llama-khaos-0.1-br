@@ -83,12 +83,19 @@ Rodamos o modelo real de **`100.685.568` parâmetros** 100% em CPU para enxergar
 
 ### O que significam `train_loss`, `val_loss` e `Perplexidade` na tabela abaixo?
 
-- **`train_loss`:** o erro médio do modelo nos textos que ele **está estudando** (`train.bin`).
-- **`val_loss` (*held-out*):** o erro médio em textos **inéditos que ele NUNCA viu no treino** (`val.bin`, shard `00004`). Funciona como uma **"prova surpresa"**: se `train_loss` continua caindo mas `val_loss` começa a subir, é sinal de que o modelo está só decorando (*overfitting*) em vez de aprender português de verdade!
-- **Perplexidade (`ppl = e^loss`):** transforma a *loss* em um número intuitivo — **"em média, entre quantos tokens diferentes (dos `16.384` possíveis) o modelo ainda fica em dúvida ao tentar adivinhar o próximo?"**
+- **Como a *Cross-Entropy Loss* é calculada (`loss = -ln(p)`):**
+  Para cada token do gabarito, olhamos a probabilidade `p` que o modelo atribuiu à resposta certa (depois do `softmax`) e aplicamos **`-ln(p)`**:
+  - `p = 100%` (`1,0`) → `-ln(1,0) = 0,00` *(acerto perfeito)*
+  - `p = 50%` (`0,5`) → `-ln(0,5) = 0,69` *(erro baixo)*
+  - `p = 10%` (`0,1`) → `-ln(0,1) = 2,30` *(erro médio)*
+  - `p = 1 / 16.384` *(chute cego)* → `-ln(1/16.384) = 9,70` *(nosso ponto de partida!)*
+- **`train_loss`:** a média de `-ln(p)` nos textos que o modelo **está estudando** (`train.bin`).
+- **`val_loss` (*held-out*):** a média de `-ln(p)` em textos **inéditos que ele NUNCA viu no treino** (`val.bin`, shard `00004`). Funciona como uma **"prova surpresa"**: se `train_loss` continua caindo mas `val_loss` começa a subir, é sinal de que o modelo está só decorando (*overfitting*) em vez de aprender português de verdade!
+- **Perplexidade (`ppl = e^loss`, usando a constante de Euler `e ≈ 2,718`):**
+  Como a *loss* usa logaritmo natural (`ln`), elevar `e` à `loss` simplesmente desfaz o logaritmo e traduz o erro para uma unidade intuitiva: **"em média, o modelo fica na dúvida entre `K` tokens possíveis"** (como jogar um **dado equilibrado de `K` lados**!).
   - `ppl ≈ 16.384` → chute totalmente cego entre todos os tokens.
   - `ppl ≈ 2.652` *(nosso teste de 100 passos em CPU)* → já eliminou mais de `83%` da dúvida na prova inédita!
-  - `ppl ≈ 15..25` → costuma indicar boa fluência local em português *(mas perplexidade baixa sozinha não garante ausência de erros factuais ou coerência em textos longos — por isso sempre avaliamos também lendo amostras reais!)*.
+  - `ppl ≈ 15..25` → costuma indicar boa fluência local em português para um modelo de `100M` *(mas perplexidade baixa sozinha não garante ausência de erros factuais ou coerência em textos longos — por isso sempre avaliamos também lendo amostras reais!)*.
 
 | Experimento | Tokens vistos | Tempo (CPU) | `train_loss` | `val_loss` (*held-out*) | Perplexidade (`val`) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
