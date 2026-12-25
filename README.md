@@ -70,3 +70,9 @@ Hardware de referência usado no desenvolvimento:
 - [x] **Parte VI:** Geração (`scripts/generate.py`) + Exportação Hugging Face → GGUF validada ao vivo no `llama.cpp` (`192,65 MiB`, `104,37 tok/s` em CPU) — [`docs/24`](docs/24-etapa-6-geracao.md) .. [`docs/25`](docs/25-exportacao-hf-e-gguf.md)
 - [x] **Parte VII:** Pipeline completo de SFT em pt-BR (`Polygl0t/gigaverbo-v2-sft`, máscara `-100`, *padding dinâmico*, `chat_template` Jinja2) — [`docs/26`](docs/26-sft-1-template-e-mascara.md) .. [`docs/28`](docs/28-sft-3-treino-sft.md)
 - [ ] **Parte VIII (execução em escala):** Pré-treinamento completo do **Modelo Base** na RTX 5060 Ti → GGUF Base → Execução do **SFT** → Comparação **Base vs. SFT**!
+
+## Licença
+
+- **Código-fonte:** [MIT License](LICENSE)
+- **Documentação didática (`docs/`):** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (livre para usar, compartilhar e adaptar com atribuição)
+- **Datasets abertos utilizados:** regidos pelas respectivas licenças originais registradas em [`configs/datasets_manifest.json`](configs/datasets_manifest.json) (`Apache-2.0`, `CC-BY-SA-4.0`, etc.)
