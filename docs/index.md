@@ -49,12 +49,18 @@ Os capítulos estão numerados em **ordem de leitura**: cada um responde a uma p
 22. **[22 — Treino 3: `train/optim.py`](22-treino-3-optim.md)** — AdamW (`decay` 2D vs. `no_decay` nos `RMSNorm`) e a curva *Warmup Linear → Cosine Decay*.
 23. **[23 — Treino 4: `train/trainer.py` e Smoke Test](23-treino-4-trainer.md)** — o loop completo (`bf16`, clipping, perplexidade, checkpoints `--resume`) e o primeiro smoke test real em CPU (`100,7M` params).
 
-## Parte VI — Avaliação, Geração e Exportação GGUF
+## Parte VI — Avaliação, Geração e Exportação GGUF *(validado cedo!)*
 
-24. **[24 — Etapa 6: Geração de Texto, Decodificação e Limite de Contexto](24-etapa-6-geracao.md)** — `greedy`, `temperature`, `top-k`, o que fica com o `llama.cpp`, por que respeitar `1.024` tokens e comparação real (`1 → 10 → 100` passos em CPU).
+24. **[24 — Geração de Texto, Decodificação e Limite de Contexto](24-etapa-6-geracao.md)** — `greedy`, `temperature`, `top-k`, o que fica com o `llama.cpp`, por que respeitar `1.024` tokens e evolução real (`1 → 10 → 100` passos).
 25. **[25 — Exportação Hugging Face → GGUF e Execução no `llama.cpp`](25-exportacao-hf-e-gguf.md)** — conversão `.pt → safetensors → GGUF` (`192,65 MiB`), fallback limpo do BPE próprio e teste ao vivo no `llama.cpp` (`104,37 tok/s` em CPU!).
 
-## Próximos Capítulos *(conforme avançarmos)*
+## Parte VII — Pipeline de SFT *(Chat e Instruções em pt-BR)*
 
-- *SFT:* Supervised Fine-Tuning com instruções em pt-BR (`Polygl0t/gigaverbo-v2-sft`) + mascaramento de loss no prompt (`-100`)
-- *Treino em escala:* pré-treinamento real na RTX 5060 Ti (`bf16`), métricas finais e GGUF quantizado (`Q8_0` / `Q4_K_M`)
+26. **[26 — SFT 1: `sft/format.py`](26-sft-1-template-e-mascara.md)** — template de chat (`<|system|>`, `<|user|>`, `<|assistant|>`, `<|end|>`) e explicação visual da máscara `-100`.
+27. **[27 — SFT 2: `download_sft.py` e `sft/dataset.py`](27-sft-2-dados-e-dataset.md)** — `Polygl0t/gigaverbo-v2-sft` em revisão fixa (`general`, `summarization`, `rewriting`), filtro `instruct_int_score >= 4` e *padding dinâmico*.
+28. **[28 — SFT 3: `sft/trainer.py` e `scripts/sft.py`](28-sft-3-treino-sft.md)** — ajuste fino a partir do Modelo Base (`lr = 5e-5`), avaliação SFT fixa e plano de comparação **Base vs. SFT**.
+
+## Parte VIII — Treinamento em Escala e Comparação Final *(próximas entregas)*
+
+- **Marco A:** Pré-treinamento completo na RTX 5060 Ti (`bf16`) → Avaliação + GGUF do **Modelo Base**
+- **Marco B:** Execução do SFT sobre o Modelo Base → GGUF **Chat/SFT** quantizado (`Q8_0` / `Q4_K_M`) → Comparação lado a lado **Base vs. SFT**!

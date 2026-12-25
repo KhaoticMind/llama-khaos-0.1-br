@@ -87,4 +87,4 @@ A inteligência artificial no Brasil da
 
 **E agora?** O pipeline inteiro de **pré-treinamento → avaliação → GGUF → `llama.cpp`** está 100% provado! Falta apenas construir a camada de **SFT (chat/instruções em pt-BR)** com o `Polygl0t/gigaverbo-v2-sft` e, quando a RTX 5060 Ti liberar, rodar o treino real em escala!
 
-[← 24 — Etapa 6: Geração de Texto, Decodificação e Limite de Contexto](24-etapa-6-geracao.md) · [Índice](index.md)
+[← 24 — Etapa 6: Geração de Texto, Decodificação e Limite de Contexto](24-etapa-6-geracao.md) · [Índice](index.md) · **Próximo:** [26 — SFT 1: `sft/format.py` (Template e Máscara `-100`) →](26-sft-1-template-e-mascara.md)

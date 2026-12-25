@@ -71,10 +71,31 @@ Mesmo em apenas **5 passos**:
 - A primeira amostra gerada já favoreceu tokens super frequentes do português (`que`, `,`, `e`, `o`, `a`, `.`).
 - `best.pt`, `latest.pt` e `metrics.jsonl` foram salvos com sucesso.
 
-> **Em resumo (1 frase):** o `train/trainer.py` orquestra o loop completo de pré-treinamento — combinando `bf16`, acumulação de gradientes, *gradient clipping*, avaliação *held-out* com perplexidade, amostras em pt-BR e checkpoints retomáveis — já validado de ponta a ponta no modelo real de `100,7M`.
+## 4. Benchmark real na RTX 5060 Ti (`100` passos em `bf16` — `6,55M` tokens)
+
+Com a GPU liberada, rodamos `100` passos na configuração real de pré-treinamento (`micro_batch = 8 × grad_accum = 8 × seq_len = 1.024 = 65.536` tokens/step, `bf16=True`, sem `--compile`):
+
+```bash
+.venv/bin/python scripts/pretrain.py \
+  --device cuda --max-steps 100 --warmup-steps 20 \
+  --micro-batch-size 8 --grad-accum-steps 8 --seq-len 1024 \
+  --output-dir checkpoints/smoke_gpu_100
+```
+
+| Métrica | 100 passos CPU (`12,8k` tok) | **100 passos RTX 5060 Ti `bf16` (`6,55M` tok)** |
+| :--- | :---: | :---: |
+| **Tempo total** | `2m 07s` | **`4m 00s`** |
+| **Velocidade** | `~130 tok/s` | **`~31.200 tok/s`** (`~240×` mais rápido!) |
+| **VRAM de pico** | `0,00 GiB` | **`7,82 GiB`** (de `15,50 GiB`) |
+| **`train_loss` final** | `7,6303` (`ppl 2.059`) | **`6,5372` (`ppl 690,4`)** |
+| **`val_loss` fixa (*held-out*)** | `7,8834` (`ppl 2.652`) | **`6,5399` (`ppl 692,2`)** |
+
+Com `~31,2k tok/s` (sem `--compile`), o pré-treinamento completo de **`2,0B` tokens** (Chinchilla) fica estimado em **`~17,8 horas`** (`30.500` steps) — e ainda temos `~7,7 GiB` de VRAM sobrando para acelerar com `--compile`!
+
+> **Em resumo (1 frase):** o `train/trainer.py` orquestra o loop completo de pré-treinamento — combinando `bf16`, acumulação de gradientes, *gradient clipping*, avaliação *held-out* fixa, amostras em pt-BR e checkpoints determinísticos — já validado em CPU e a `31,2k tok/s` na RTX 5060 Ti.
 
 ---
 
-**E agora?** Quando a RTX 5060 Ti estiver livre, rodaremos o *smoke test* em GPU (`scripts/pretrain.py --smoke-test`) para medir o salto de `~100 tok/s` (CPU) para dezenas de milhares de `tok/s` (GPU `bf16`) e iniciar o pré-treinamento real!
+**E agora?** Vamos entender em detalhes como transformamos os *logits* do modelo em texto real na geração (e como funciona o limite de `1.024` tokens no `llama.cpp`)!
 
 [← 22 — Etapa 5 (Parte 3): `train/optim.py`](22-treino-3-optim.md) · [Índice](index.md) · **Próximo:** [24 — Etapa 6: Geração de Texto, Decodificação e Limite de Contexto →](24-etapa-6-geracao.md)

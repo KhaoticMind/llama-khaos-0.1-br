@@ -62,13 +62,11 @@ Hardware de referência usado no desenvolvimento:
 | `tie_word_embeddings` | `True` | Compartilha `embed_tokens` e `lm_head` |
 | **Total exato** | **`100.685.568`** | **~201 MB em `bf16`** |
 
-## Roadmap
+## Roadmap *(entregas parciais validadas passo a passo)*
 
-- [x] **Etapa 1:** Setup do repositório, `.venv` local, `docs/00-visao-geral.md` e validação PyTorch/CUDA
-- [x] **Etapa 2:** Tokenizador nativo em pt-BR (`16.384`) — ver [`docs/09-etapa-2-tokenizador.md`](docs/09-etapa-2-tokenizador.md) (`4,24 B/tok`, `1,528 tok/palavra`, `100%` round-trip)
-- [x] **Etapa 3:** Pipeline de dados abertos para pré-treinamento (`2,215B` tokens treino + `0,756B` validação em `uint16`/`memmap`) — ver [`docs/10-etapa-3-shards.md`](docs/10-etapa-3-shards.md)
-- [x] **Etapa 4:** Arquitetura Llama (`100.685.568` parâmetros) modular em PyTorch puro com paridade 1:1 com `transformers.LlamaForCausalLM` — ver [`docs/19-peca-7-model.md`](docs/19-peca-7-model.md)
-- [x] **Etapa 5:** Loop de pré-treinamento modular (`bf16`, AdamW, cosine decay, gradient accumulation, checkpoints `--resume`) validado em smoke test CPU — ver [`docs/20-treino-1-config.md`](docs/20-treino-1-config.md) .. [`docs/23-treino-4-trainer.md`](docs/23-treino-4-trainer.md)
-- [x] **Etapa 6:** Geração em pt-BR (`scripts/generate.py`), `temperature`/`top-k`/`greedy`, limite de contexto e comparativo `1 → 10 → 100` passos — ver [`docs/24-etapa-6-geracao.md`](docs/24-etapa-6-geracao.md)
-- [ ] **Etapa 7:** SFT (Supervised Fine-Tuning) com dataset aberto de instruções em pt-BR (`Polygl0t/gigaverbo-v2-sft`)
-- [x] **Etapa 8:** Exportação para Hugging Face → GGUF e validação ao vivo no `llama.cpp` (`192,65 MiB`, `104,37 tok/s` em CPU) — ver [`docs/25-exportacao-hf-e-gguf.md`](docs/25-exportacao-hf-e-gguf.md)
+- [x] **Parte I–II:** Setup, `.venv`, tokenizador BPE nativo em pt-BR (`16.384`, `4,24 B/tok`, `100%` round-trip) e shards `uint16`/`memmap` (`2,215B` treino + `0,756B` validação) — [`docs/00`](docs/00-visao-geral.md) .. [`docs/10`](docs/10-etapa-3-shards.md)
+- [x] **Parte III–IV:** Arquitetura Llama (`100.685.568` parâmetros) modular em PyTorch puro com paridade 1:1 com `transformers.LlamaForCausalLM` — [`docs/11`](docs/11-atencao-e-o-passado.md) .. [`docs/19`](docs/19-peca-7-model.md)
+- [x] **Parte V:** Loop de pré-treinamento modular (`bf16`, AdamW, cosine decay, `resume` determinístico) — validado na RTX 5060 Ti a **`31,2k tok/s`** e **`7,82 GiB` VRAM** — [`docs/20`](docs/20-treino-1-config.md) .. [`docs/23`](docs/23-treino-4-trainer.md)
+- [x] **Parte VI:** Geração (`scripts/generate.py`) + Exportação Hugging Face → GGUF validada ao vivo no `llama.cpp` (`192,65 MiB`, `104,37 tok/s` em CPU) — [`docs/24`](docs/24-etapa-6-geracao.md) .. [`docs/25`](docs/25-exportacao-hf-e-gguf.md)
+- [x] **Parte VII:** Pipeline completo de SFT em pt-BR (`Polygl0t/gigaverbo-v2-sft`, máscara `-100`, *padding dinâmico*, `chat_template` Jinja2) — [`docs/26`](docs/26-sft-1-template-e-mascara.md) .. [`docs/28`](docs/28-sft-3-treino-sft.md)
+- [ ] **Parte VIII (execução em escala):** Pré-treinamento completo do **Modelo Base** na RTX 5060 Ti → GGUF Base → Execução do **SFT** → Comparação **Base vs. SFT**!

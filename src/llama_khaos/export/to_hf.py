@@ -16,6 +16,8 @@ from transformers import LlamaConfig as HFLlamaConfig
 from transformers import LlamaForCausalLM as HFLlamaForCausalLM
 from transformers import PreTrainedTokenizerFast
 
+from llama_khaos.sft.format import CHAT_TEMPLATE_JINJA
+
 
 def export_checkpoint_to_hf(
     checkpoint_path: Path,
@@ -45,6 +47,7 @@ def export_checkpoint_to_hf(
         eos_token="<|end_of_text|>",
         pad_token="<|pad|>",
         additional_special_tokens=["<|system|>", "<|user|>", "<|assistant|>", "<|end|>"],
+        chat_template=CHAT_TEMPLATE_JINJA,
     )
 
     # 2. Carrega nosso checkpoint em CPU e monta o HFLlamaConfig com IDs especiais exatos

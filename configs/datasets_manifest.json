@@ -56,6 +56,39 @@
           "sha256": "5d60245e7e8c8176e2b9f7f0ed5ba5dcf4eb748bb94f852582ccac01d7ec72fd"
         }
       }
+    },
+    "gigaverbo_v2_sft": {
+      "repo": "Polygl0t/gigaverbo-v2-sft",
+      "subsets": ["general", "summarization", "rewriting"],
+      "revision": "e58832a5e1c1a14dc3bad844c29ab38cc2d782f3",
+      "license": "Apache-2.0",
+      "files": {
+        "general/train-00000-of-00003.parquet": {
+          "role": "sft",
+          "rows": 411992,
+          "sha256": "1be860c102526b997afd7b1ff5b4eba29f190f197f97da4559acc965dd5aa598"
+        },
+        "general/train-00001-of-00003.parquet": {
+          "role": "sft",
+          "rows": 411992,
+          "sha256": "6db80b2f5c27691973c88862284e328fa720dbf08d7ab56fdb8bb8084724b0de"
+        },
+        "general/train-00002-of-00003.parquet": {
+          "role": "sft",
+          "rows": 411992,
+          "sha256": "e5abb611a42273f1e73b514a3947bde414a2e75231eaa8e4de6d82484ce8b64a"
+        },
+        "summarization/train-00000-of-00001.parquet": {
+          "role": "sft",
+          "rows": 128669,
+          "sha256": "25299586ec07881326f78b085b683c92e7af0b4bc50a6bfe8689cafcf85c2a15"
+        },
+        "rewriting/train-00000-of-00001.parquet": {
+          "role": "sft",
+          "rows": 29150,
+          "sha256": "41bc087ad136899634a2a40af37f1ff6694f44aff13f022b92342d54d659baf8"
+        }
+      }
     }
   }
 }
