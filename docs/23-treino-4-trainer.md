@@ -41,7 +41,8 @@ Arquivos criados:
   - `ppl ≈ 16.384` → chute completamente cego.
   - `ppl ≈ 100` → já filtrou 99% do vocabulário.
   - `ppl ≈ 15..25` → já gera português fluente e coerente!
-- **Checkpoints (`best.pt` e `latest.pt`):** guardam modelo + estado do otimizador + número do passo (gravados via arquivo `.part` atômico para nunca corromper). Se pausar o treino, basta continuar com `--resume checkpoints/pretrain/latest.pt`.
+- **Avaliação determinística (`val_loss`):** a cada avaliação, `evaluate_loss()` reinicia o amostrador de validação com uma *seed* fixa — assim toda medição avalia **exatamente os mesmos lotes inéditos** do `val.bin`, garantindo que a escolha do `best.pt` reflita melhora real do modelo (e não variação na dificuldade dos textos).
+- **Checkpoints (`best.pt` e `latest.pt`):** guardam modelo + estado do otimizador + número do passo + **estados dos geradores aleatórios (`train_rng_state`, `torch_rng_state`, `cuda_rng_state`)**, gravados via arquivo `.part` atômico. Assim, retomar com `--resume checkpoints/pretrain/latest.pt` continua exatamente de onde parou — **sem repetir os lotes já sorteados** (comprovado em `test_resume_matches_continuous_run_exactly`!).
 
 ---
 
@@ -76,4 +77,4 @@ Mesmo em apenas **5 passos**:
 
 **E agora?** Quando a RTX 5060 Ti estiver livre, rodaremos o *smoke test* em GPU (`scripts/pretrain.py --smoke-test`) para medir o salto de `~100 tok/s` (CPU) para dezenas de milhares de `tok/s` (GPU `bf16`) e iniciar o pré-treinamento real!
 
-[← 22 — Etapa 5 (Parte 3): `train/optim.py`](22-treino-3-optim.md) · [Índice](index.md)
+[← 22 — Etapa 5 (Parte 3): `train/optim.py`](22-treino-3-optim.md) · [Índice](index.md) · **Próximo:** [24 — Etapa 6: Geração de Texto, Decodificação e Limite de Contexto →](24-etapa-6-geracao.md)

@@ -69,6 +69,6 @@ Hardware de referência usado no desenvolvimento:
 - [x] **Etapa 3:** Pipeline de dados abertos para pré-treinamento (`2,215B` tokens treino + `0,756B` validação em `uint16`/`memmap`) — ver [`docs/10-etapa-3-shards.md`](docs/10-etapa-3-shards.md)
 - [x] **Etapa 4:** Arquitetura Llama (`100.685.568` parâmetros) modular em PyTorch puro com paridade 1:1 com `transformers.LlamaForCausalLM` — ver [`docs/19-peca-7-model.md`](docs/19-peca-7-model.md)
 - [x] **Etapa 5:** Loop de pré-treinamento modular (`bf16`, AdamW, cosine decay, gradient accumulation, checkpoints `--resume`) validado em smoke test CPU — ver [`docs/20-treino-1-config.md`](docs/20-treino-1-config.md) .. [`docs/23-treino-4-trainer.md`](docs/23-treino-4-trainer.md)
-- [ ] **Etapa 6:** Avaliação do modelo base (perplexidade e geração em pt-BR)
-- [ ] **Etapa 7:** SFT (Supervised Fine-Tuning) com dataset aberto de instruções em pt-BR
-- [ ] **Etapa 8:** Exportação para Hugging Face → GGUF e teste no `llama.cpp`
+- [x] **Etapa 6:** Geração em pt-BR (`scripts/generate.py`), `temperature`/`top-k`/`greedy`, limite de contexto e comparativo `1 → 10 → 100` passos — ver [`docs/24-etapa-6-geracao.md`](docs/24-etapa-6-geracao.md)
+- [ ] **Etapa 7:** SFT (Supervised Fine-Tuning) com dataset aberto de instruções em pt-BR (`Polygl0t/gigaverbo-v2-sft`)
+- [x] **Etapa 8:** Exportação para Hugging Face → GGUF e validação ao vivo no `llama.cpp` (`192,65 MiB`, `104,37 tok/s` em CPU) — ver [`docs/25-exportacao-hf-e-gguf.md`](docs/25-exportacao-hf-e-gguf.md)

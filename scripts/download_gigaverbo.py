@@ -11,7 +11,11 @@ import shutil
 import urllib.request
 from pathlib import Path
 
-BASE_URL = "https://huggingface.co/datasets/Polygl0t/gigaverbo-v2/resolve/main/edu_high"
+DATASET_REPO = "Polygl0t/gigaverbo-v2"
+DATASET_REVISION = "7058ccf19eaeaf4505a96fc7e5305a01fc441fd8"
+BASE_URL = (
+    f"https://huggingface.co/datasets/{DATASET_REPO}/resolve/{DATASET_REVISION}/edu_high"
+)
 TOTAL_SHARDS = 56
 DEFAULT_OUTPUT_DIR = Path("data/raw/gigaverbo-v2/edu_high")
 

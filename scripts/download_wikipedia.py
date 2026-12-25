@@ -11,7 +11,11 @@ import shutil
 import urllib.request
 from pathlib import Path
 
-BASE_URL = "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.pt"
+DATASET_REPO = "wikimedia/wikipedia"
+DATASET_REVISION = "b04c8d1ceb2f5cd4588862100d08de323dccfbaa"
+BASE_URL = (
+    f"https://huggingface.co/datasets/{DATASET_REPO}/resolve/{DATASET_REVISION}/20231101.pt"
+)
 TOTAL_SHARDS = 6
 DEFAULT_OUTPUT_DIR = Path("data/raw/wikipedia-pt")
 

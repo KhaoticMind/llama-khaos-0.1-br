@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from pathlib import Path
 
 import numpy as np
 import pytest
+import torch
 
 from llama_khaos.model import LlamaConfig, LlamaForCausalLM
 from llama_khaos.train import (
@@ -15,6 +17,7 @@ from llama_khaos.train import (
     get_cosine_lr,
     pretrain,
 )
+from llama_khaos.train.trainer import evaluate_loss
 
 
 def test_memmap_sampler_shifts_targets_by_one(tmp_path: Path) -> None:
@@ -115,3 +118,95 @@ def test_end_to_end_cpu_pretrain_drops_loss_and_resumes(tmp_path: Path) -> None:
     second = pretrain(model_cfg, train_cfg, resume_from=out_dir / "latest.pt")
     assert second["final_step"] == 16
     assert second["final_train_loss"] <= first["final_train_loss"] + 0.5
+
+
+def test_resume_matches_continuous_run_exactly(tmp_path: Path) -> None:
+    """Prova reprodutibilidade: 10 passos contínuos == 5 passos + resume de 5 passos."""
+    rng = np.random.default_rng(7)
+    data = rng.integers(0, 32, size=4000, dtype=np.uint16)
+    train_bin = tmp_path / "train.bin"
+    val_bin = tmp_path / "val.bin"
+    data.tofile(train_bin)
+    data.tofile(val_bin)
+
+    model_cfg = LlamaConfig(
+        vocab_size=32,
+        max_position_embeddings=32,
+        hidden_size=32,
+        intermediate_size=64,
+        num_hidden_layers=2,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+    )
+
+    def make_cfg(out_dir: Path, max_steps: int, save_interval: int) -> PretrainConfig:
+        return PretrainConfig(
+            train_bin=train_bin,
+            val_bin=val_bin,
+            tokenizer_path=tmp_path / "missing.json",
+            output_dir=out_dir,
+            seq_len=16,
+            micro_batch_size=4,
+            grad_accum_steps=1,
+            max_lr=2e-3,
+            min_lr=2e-4,
+            warmup_steps=2,
+            max_steps=max_steps,
+            log_interval=100,
+            eval_interval=100,
+            eval_batches=2,
+            save_interval=save_interval,
+            seed=99,
+            device="cpu",
+            use_bf16=False,
+        )
+
+    # Execução contínua de 10 passos
+    cont_dir = tmp_path / "cont"
+    cont_res = pretrain(model_cfg, make_cfg(cont_dir, max_steps=10, save_interval=10))
+
+    # Execução interrompida no passo 5 (mesmo max_steps=10 -> mesma curva cosine!) e retomada
+    split_dir = tmp_path / "split"
+    pretrain(model_cfg, make_cfg(split_dir, max_steps=10, save_interval=5), stop_at_step=5)
+    split_res = pretrain(
+        model_cfg,
+        make_cfg(split_dir, max_steps=10, save_interval=10),
+        resume_from=split_dir / "latest.pt",
+    )
+
+    assert split_res["final_train_loss"] == pytest.approx(cont_res["final_train_loss"], abs=1e-5)
+    assert split_res["best_val_loss"] == pytest.approx(cont_res["best_val_loss"], abs=1e-5)
+
+    w_cont = torch.load(cont_dir / "latest.pt", map_location="cpu", weights_only=False)[
+        "model_state_dict"
+    ]
+    w_split = torch.load(split_dir / "latest.pt", map_location="cpu", weights_only=False)[
+        "model_state_dict"
+    ]
+    for k in w_cont:
+        assert torch.allclose(w_cont[k], w_split[k], atol=1e-5)
+
+
+def test_evaluate_loss_is_deterministic_on_fixed_batches(tmp_path: Path) -> None:
+    """Garante que `evaluate_loss` avalia sempre a mesma amostra fixa do `val.bin`."""
+    data = np.random.default_rng(11).integers(0, 32, size=2000, dtype=np.uint16)
+    val_bin = tmp_path / "val.bin"
+    data.tofile(val_bin)
+
+    cfg = LlamaConfig(
+        vocab_size=32,
+        max_position_embeddings=32,
+        hidden_size=32,
+        intermediate_size=64,
+        num_hidden_layers=2,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+    )
+    model = LlamaForCausalLM(cfg)
+    sampler = MemmapBatchSampler(val_bin, seq_len=16, seed=7)
+
+    val1 = evaluate_loss(model, sampler, batch_size=4, num_batches=5, device="cpu",
+                         autocast_ctx=nullcontext(), eval_seed=777)
+    val2 = evaluate_loss(model, sampler, batch_size=4, num_batches=5, device="cpu",
+                         autocast_ctx=nullcontext(), eval_seed=777)
+    assert val1 == val2

@@ -13,6 +13,7 @@ dependencies = [
 data = [
     "datasets>=3.0.0",
     "pyarrow>=18.0.0",
+    "sentencepiece>=0.2.0",
     "tokenizers>=0.20.0",
     "transformers>=4.46.0",
     "safetensors>=0.4.5",

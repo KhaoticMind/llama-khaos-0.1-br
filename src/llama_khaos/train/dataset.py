@@ -27,7 +27,20 @@ class MemmapBatchSampler:
                 f"Arquivo {bin_path} tem apenas {len(self.data)} tokens "
                 f"(precisa de mais que seq_len + 1 = {seq_len + 1})."
             )
+        self.seed = seed
         self.rng = np.random.default_rng(seed)
+
+    def get_state(self) -> dict:
+        """Retorna o estado interno do gerador aleatório (para retomada exata)."""
+        return self.rng.bit_generator.state
+
+    def set_state(self, state: dict) -> None:
+        """Restaura o estado interno do gerador aleatório."""
+        self.rng.bit_generator.state = state
+
+    def reset(self, seed: int | None = None) -> None:
+        """Reinicia o gerador para uma seed fixa (útil na avaliação determinística)."""
+        self.rng = np.random.default_rng(self.seed if seed is None else seed)
 
     @property
     def num_tokens(self) -> int:

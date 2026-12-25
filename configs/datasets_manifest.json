@@ -1,0 +1,61 @@
+{
+  "description": "Manifesto reprodutível das fontes de dados 100% abertas usadas no llama-khaos-0.1-br.",
+  "datasets": {
+    "gigaverbo_v2_edu_high": {
+      "repo": "Polygl0t/gigaverbo-v2",
+      "subset": "edu_high",
+      "revision": "7058ccf19eaeaf4505a96fc7e5305a01fc441fd8",
+      "license": "Apache-2.0 (subfontes originais mantêm suas licenças próprias, ex. CC0/CC-BY/ODC-By)",
+      "files": {
+        "train-00000-of-00056.parquet": {
+          "role": "tokenizer + pretrain",
+          "sha256": "d44ee3dcbbb5485f2092f5bfa5a2ed9d5693f20877656ef73b7bc72fbda69730"
+        },
+        "train-00001-of-00056.parquet": {
+          "role": "pretrain",
+          "sha256": "22634014dcea7cc6727344e64c9542307d486d3eb66125330b4d48021e3a481a"
+        },
+        "train-00002-of-00056.parquet": {
+          "role": "pretrain",
+          "sha256": "29379d8363dedd92b66f1c4f6ca78535acb4e8de2b437152a584b562f5205a6c"
+        },
+        "train-00004-of-00056.parquet": {
+          "role": "heldout_eval (tokenizer + pretrain val.bin)",
+          "sha256": "a9c57a4a196e6e71781877166f60b033523c159abcfdf47c2bf7457b93dd1ce8"
+        }
+      }
+    },
+    "wikipedia_pt": {
+      "repo": "wikimedia/wikipedia",
+      "subset": "20231101.pt",
+      "revision": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+      "license": "CC-BY-SA-4.0",
+      "files": {
+        "train-00000-of-00006.parquet": {
+          "role": "pretrain",
+          "sha256": "059136d457150f9c033a4bdfb7fbea2eef2b6e58e03e2c0cb8275144ce99fb34"
+        },
+        "train-00001-of-00006.parquet": {
+          "role": "pretrain",
+          "sha256": "5e9b4476c0d69b0bffdcf76529de424dfda9510e3a6867676e5d482e6c70f1be"
+        },
+        "train-00002-of-00006.parquet": {
+          "role": "pretrain",
+          "sha256": "d136dc9359e96408ed739bedc3c7da0bb4ee4481597299eb5d4170b36d1fca9c"
+        },
+        "train-00003-of-00006.parquet": {
+          "role": "pretrain",
+          "sha256": "786f1ee2e400298e4b0889de8eef4d8bc465629cf773970a84adb520ae900e4f"
+        },
+        "train-00004-of-00006.parquet": {
+          "role": "pretrain",
+          "sha256": "181d7004d5cedf4704ec5baa5c1c549520634234e3bdf7ea9aa8cfeb0f505cbc"
+        },
+        "train-00005-of-00006.parquet": {
+          "role": "pretrain",
+          "sha256": "5d60245e7e8c8176e2b9f7f0ed5ba5dcf4eb748bb94f852582ccac01d7ec72fd"
+        }
+      }
+    }
+  }
+}

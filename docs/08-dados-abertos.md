@@ -23,9 +23,9 @@ Cada `.parquet` traz: `text`, `source`, `subset`, `id` (MD5), `token_count`, `ed
 | **`Polygl0t/gigaverbo-v2-sft`** | Apache 2.0 | **~4,4–4,7 GB** (~4M linhas / ~2,1B tokens), da mesma linhagem aberta (*Tucano*). |
 | **`dominguesm/Canarim-Instruct-PTBR-Dataset`** | CC-BY-NC | Opção conhecida em pt-BR para estudo/uso não comercial. |
 
-## 3. Estratégia escolhida
+## 3. Estratégia escolhida e reprodutibilidade
 
-- **Baixar apenas os shards necessários** (reprodução exata via `scripts/download_gigaverbo.py` e `scripts/download_wikipedia.py`).
+- **Versões fixadas por commit SHA + SHA-256:** em vez de depender de `resolve/main`, os scripts `scripts/download_gigaverbo.py` e `scripts/download_wikipedia.py` baixam de **revisões fixas** no Hugging Face, e todos os commits, licenças e checksums SHA-256 dos shards usados estão versionados em [`configs/datasets_manifest.json`](../configs/datasets_manifest.json).
 - **Para o pré-treinamento:** usar `Polygl0t/gigaverbo-v2` (`edu_high`) como espinha dorsal + `wikimedia/wikipedia` (`pt`) para reforçar fatos e escrita formal.
 - **Para o SFT:** usar `Polygl0t/gigaverbo-v2-sft`.
 - **Para o tokenizador:** *testar com dados reais* se a Wikipedia ajuda ou atrapalha — é exatamente o que fazemos no próximo capítulo!

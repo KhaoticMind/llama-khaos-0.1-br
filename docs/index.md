@@ -49,8 +49,12 @@ Os capítulos estão numerados em **ordem de leitura**: cada um responde a uma p
 22. **[22 — Treino 3: `train/optim.py`](22-treino-3-optim.md)** — AdamW (`decay` 2D vs. `no_decay` nos `RMSNorm`) e a curva *Warmup Linear → Cosine Decay*.
 23. **[23 — Treino 4: `train/trainer.py` e Smoke Test](23-treino-4-trainer.md)** — o loop completo (`bf16`, clipping, perplexidade, checkpoints `--resume`) e o primeiro smoke test real em CPU (`100,7M` params).
 
+## Parte VI — Avaliação, Geração e Exportação GGUF
+
+24. **[24 — Etapa 6: Geração de Texto, Decodificação e Limite de Contexto](24-etapa-6-geracao.md)** — `greedy`, `temperature`, `top-k`, o que fica com o `llama.cpp`, por que respeitar `1.024` tokens e comparação real (`1 → 10 → 100` passos em CPU).
+25. **[25 — Exportação Hugging Face → GGUF e Execução no `llama.cpp`](25-exportacao-hf-e-gguf.md)** — conversão `.pt → safetensors → GGUF` (`192,65 MiB`), fallback limpo do BPE próprio e teste ao vivo no `llama.cpp` (`104,37 tok/s` em CPU!).
+
 ## Próximos Capítulos *(conforme avançarmos)*
 
-- *Etapa 6:* Avaliação do modelo base (perplexidade e geração em pt-BR)
-- *Etapa 7:* SFT (Supervised Fine-Tuning) com instruções em pt-BR
-- *Etapa 8:* Exportação para Hugging Face → GGUF e execução local no `llama.cpp`
+- *SFT:* Supervised Fine-Tuning com instruções em pt-BR (`Polygl0t/gigaverbo-v2-sft`) + mascaramento de loss no prompt (`-100`)
+- *Treino em escala:* pré-treinamento real na RTX 5060 Ti (`bf16`), métricas finais e GGUF quantizado (`Q8_0` / `Q4_K_M`)

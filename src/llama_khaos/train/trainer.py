@@ -25,9 +25,15 @@ def evaluate_loss(
     num_batches: int,
     device: str,
     autocast_ctx,
+    eval_seed: int = 12345,
 ) -> float:
-    """Calcula a cross-entropy loss média em `num_batches` do conjunto de validação."""
+    """Calcula a cross-entropy loss média em uma amostra FIXA do conjunto de validação.
+
+    Reiniciar `val_sampler` com `eval_seed` garante que toda avaliação meça
+    exatamente os mesmos `num_batches` lotes — eliminando ruído na escolha do `best.pt`.
+    """
     model.eval()
+    val_sampler.reset(eval_seed)
     losses: list[float] = []
     for _ in range(num_batches):
         x, y = val_sampler.next_batch(batch_size, device=device)
@@ -67,22 +73,25 @@ def save_checkpoint(
     best_val_loss: float,
     model_cfg: LlamaConfig,
     train_cfg: PretrainConfig,
+    train_sampler: MemmapBatchSampler,
 ) -> None:
-    """Salva checkpoint atômico (modelo + otimizador + estado do passo)."""
+    """Salva checkpoint atômico (modelo + otimizador + estados RNG + passo)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".pt.part")
     raw_model = getattr(model, "_orig_mod", model)
-    torch.save(
-        {
-            "step": step,
-            "best_val_loss": best_val_loss,
-            "model_config": model_cfg.to_hf_config_dict(),
-            "train_config": train_cfg.to_dict(),
-            "model_state_dict": raw_model.state_dict(),
-            "optimizer_state_dict": optimizer.state_dict(),
-        },
-        tmp,
-    )
+    payload = {
+        "step": step,
+        "best_val_loss": best_val_loss,
+        "model_config": model_cfg.to_hf_config_dict(),
+        "train_config": train_cfg.to_dict(),
+        "model_state_dict": raw_model.state_dict(),
+        "optimizer_state_dict": optimizer.state_dict(),
+        "train_rng_state": train_sampler.get_state(),
+        "torch_rng_state": torch.get_rng_state(),
+    }
+    if train_cfg.device.startswith("cuda") and torch.cuda.is_available():
+        payload["cuda_rng_state"] = torch.cuda.get_rng_state()
+    torch.save(payload, tmp)
     tmp.replace(path)
 
 
@@ -90,6 +99,7 @@ def pretrain(
     model_cfg: LlamaConfig,
     train_cfg: PretrainConfig,
     resume_from: Path | None = None,
+    stop_at_step: int | None = None,
 ) -> dict:
     """Executa o loop completo de pré-treinamento com bf16, grad_accum e checkpoints."""
     torch.manual_seed(train_cfg.seed)
@@ -125,6 +135,16 @@ def pretrain(
         optimizer.load_state_dict(ckpt["optimizer_state_dict"])
         start_step = int(ckpt["step"])
         best_val_loss = float(ckpt.get("best_val_loss", float("inf")))
+        if "train_rng_state" in ckpt:
+            train_sampler.set_state(ckpt["train_rng_state"])
+        if "torch_rng_state" in ckpt:
+            torch.set_rng_state(ckpt["torch_rng_state"].cpu())
+        if (
+            "cuda_rng_state" in ckpt
+            and train_cfg.device.startswith("cuda")
+            and torch.cuda.is_available()
+        ):
+            torch.cuda.set_rng_state(ckpt["cuda_rng_state"].cpu())
         print(
             f"[resume] Retomando de {resume_from} no passo {start_step} "
             f"(best_val={best_val_loss:.4f})"
@@ -161,7 +181,11 @@ def pretrain(
     t_window = time.perf_counter()
     tokens_window = 0
 
-    for step in range(start_step, train_cfg.max_steps):
+    end_step = (
+        train_cfg.max_steps if stop_at_step is None else min(stop_at_step, train_cfg.max_steps)
+    )
+
+    for step in range(start_step, end_step):
         # 1. Atualiza a taxa de aprendizado (warmup linear -> cosine decay)
         lr = get_cosine_lr(
             step=step,
@@ -244,6 +268,7 @@ def pretrain(
                 num_batches=train_cfg.eval_batches,
                 device=train_cfg.device,
                 autocast_ctx=autocast_ctx,
+                eval_seed=train_cfg.seed + 1,
             )
             val_ppl = math.exp(min(val_loss, 20.0))
             print(f"  [val] step {next_step:6d} | val_loss {val_loss:.4f} (ppl {val_ppl:.1f})")
@@ -263,10 +288,11 @@ def pretrain(
                     best_val_loss,
                     model_cfg,
                     train_cfg,
+                    train_sampler,
                 )
 
         # 6. Checkpoint periódico (para retomar caso falte energia ou pause o treino)
-        if next_step % train_cfg.save_interval == 0 or next_step == train_cfg.max_steps:
+        if next_step % train_cfg.save_interval == 0 or next_step == end_step:
             save_checkpoint(
                 train_cfg.output_dir / "latest.pt",
                 model,
@@ -275,10 +301,11 @@ def pretrain(
                 best_val_loss,
                 model_cfg,
                 train_cfg,
+                train_sampler,
             )
 
     return {
-        "final_step": train_cfg.max_steps,
+        "final_step": end_step,
         "final_train_loss": last_train_loss,
         "best_val_loss": best_val_loss,
         "output_dir": str(train_cfg.output_dir),
