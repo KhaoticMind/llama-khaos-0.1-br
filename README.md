@@ -68,7 +68,7 @@ Hardware de referência usado no desenvolvimento:
 - [x] **Etapa 2:** Tokenizador nativo em pt-BR (`16.384`) — ver [`docs/09-etapa-2-tokenizador.md`](docs/09-etapa-2-tokenizador.md) (`4,24 B/tok`, `1,528 tok/palavra`, `100%` round-trip)
 - [x] **Etapa 3:** Pipeline de dados abertos para pré-treinamento (`2,215B` tokens treino + `0,756B` validação em `uint16`/`memmap`) — ver [`docs/10-etapa-3-shards.md`](docs/10-etapa-3-shards.md)
 - [x] **Etapa 4:** Arquitetura Llama (`100.685.568` parâmetros) modular em PyTorch puro com paridade 1:1 com `transformers.LlamaForCausalLM` — ver [`docs/19-peca-7-model.md`](docs/19-peca-7-model.md)
-- [ ] **Etapa 5:** Loop de pré-treinamento (`bf16`, cosine decay, gradient accumulation)
+- [x] **Etapa 5:** Loop de pré-treinamento modular (`bf16`, AdamW, cosine decay, gradient accumulation, checkpoints `--resume`) validado em smoke test CPU — ver [`docs/20-treino-1-config.md`](docs/20-treino-1-config.md) .. [`docs/23-treino-4-trainer.md`](docs/23-treino-4-trainer.md)
 - [ ] **Etapa 6:** Avaliação do modelo base (perplexidade e geração em pt-BR)
 - [ ] **Etapa 7:** SFT (Supervised Fine-Tuning) com dataset aberto de instruções em pt-BR
 - [ ] **Etapa 8:** Exportação para Hugging Face → GGUF e teste no `llama.cpp`

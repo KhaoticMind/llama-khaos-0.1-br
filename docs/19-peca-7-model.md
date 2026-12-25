@@ -71,4 +71,4 @@ Além disso, validamos:
 
 **E agora?** **Etapa 4 concluída!** Temos dados tokenizados (`2,215B` tokens em `uint16`) **e** o modelo Llama completo (`100,7M`) validado na GPU. Chegou a hora mais esperada: a **Etapa 5 — Loop de pré-treinamento** (AdamW, warmup + cosine decay, gradient accumulation, checkpointing e ver a *loss* caindo de `~9,70` em português real!).
 
-[← 18 — Peça 6: `block.py`](18-peca-6-block.md) · [Índice](index.md)
+[← 18 — Peça 6: `block.py`](18-peca-6-block.md) · [Índice](index.md) · **Próximo:** [20 — Etapa 5 (Parte 1): `train/config.py` →](20-treino-1-config.md)

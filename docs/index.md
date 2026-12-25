@@ -42,9 +42,15 @@ Os capítulos estão numerados em **ordem de leitura**: cada um responde a uma p
 18. **[18 — Peça 6: `block.py`](18-peca-6-block.md)** — 1 Bloco Transformer completo em 2 linhas, a "autoestrada residual" (`x + ...`) e por que *Pre-Norm*.
 19. **[19 — Peça 7: `model.py`](19-peca-7-model.md)** — montagem completa do `llama-khaos-0.1-br` (`100.685.568` params), prova de paridade 1:1 com Hugging Face e smoke test em `bf16` na GPU.
 
+## Parte V — Loop de Pré-treinamento *(Etapa 5)*
+
+20. **[20 — Treino 1: `train/config.py`](20-treino-1-config.md)** — a ficha do pré-treinamento, *gradient accumulation* (`65.536` tok/step em 16 GB VRAM) e plano Chinchilla (`~2,0B` tokens).
+21. **[21 — Treino 2: `train/dataset.py`](21-treino-2-dataset.md)** — `MemmapBatchSampler` fatiando `(x, y)` direto dos `.bin` em disco, `pin_memory` e `non_blocking`.
+22. **[22 — Treino 3: `train/optim.py`](22-treino-3-optim.md)** — AdamW (`decay` 2D vs. `no_decay` nos `RMSNorm`) e a curva *Warmup Linear → Cosine Decay*.
+23. **[23 — Treino 4: `train/trainer.py` e Smoke Test](23-treino-4-trainer.md)** — o loop completo (`bf16`, clipping, perplexidade, checkpoints `--resume`) e o primeiro smoke test real em CPU (`100,7M` params).
+
 ## Próximos Capítulos *(conforme avançarmos)*
 
-- *Etapa 5:* Loop de pré-treinamento (`bf16`, AdamW, cosine decay, gradient accumulation e checkpoints)
 - *Etapa 6:* Avaliação do modelo base (perplexidade e geração em pt-BR)
 - *Etapa 7:* SFT (Supervised Fine-Tuning) com instruções em pt-BR
 - *Etapa 8:* Exportação para Hugging Face → GGUF e execução local no `llama.cpp`
