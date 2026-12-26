@@ -60,14 +60,14 @@ Os capítulos estão numerados em **ordem de leitura**: cada um responde a uma p
 27. **[27 — SFT 2: `download_sft.py` e `sft/dataset.py`](27-sft-2-dados-e-dataset.md)** — `Polygl0t/gigaverbo-v2-sft` em revisão fixa (`general`, `summarization`, `rewriting`), filtro `instruct_int_score >= 4` e *padding dinâmico*.
 28. **[28 — SFT 3: `sft/trainer.py` e `scripts/sft.py`](28-sft-3-treino-sft.md)** — ajuste fino a partir do Modelo Base (`lr = 5e-5`), avaliação SFT fixa e plano de comparação **Base vs. SFT**.
 
-## Parte VIII — Treinamento em Escala e Comparação Final *(próximas entregas)*
+## Parte VIII — Treinamento em Escala e Comparação Final
 
-- **Marco A:** Pré-treinamento completo na RTX 5060 Ti (`bf16` + `--compile`) → Avaliação + GGUF do **Modelo Base**
-- **Marco B:** Execução do SFT sobre o Modelo Base → GGUF **Chat/SFT** quantizado (`Q8_0` / `Q4_K_M`) → Comparação lado a lado **Base vs. SFT**!
+- **[29 — Marco A: Resultados do Pré-treinamento Completo (`2B` Tokens)](29-pretreino-resultados.md)** — `12h 41m` na RTX 5060 Ti (`5,44 GiB` VRAM), `val_loss = 2,8681` (`val_ppl = 17,6` | `0,976 BPB`), GGUF `f16` (`192,65 MiB`) e `Q8_0` (`102,08 MiB`) rodando a **`1.387 tok/s`** no `llama.cpp` CUDA!
+- **Marco B *(próximo)*:** Execução do SFT sobre o Modelo Base → GGUF **Chat/SFT** (`f16` / `Q8_0`) → Comparação lado a lado **Base vs. SFT**!
 
-## Parte IX — Benchmark Pós-SFT *(avaliação justa em pt-BR)*
+## Parte IX — Benchmark em pt-BR *(Base vs. SFT)*
 
-- **Avaliação em tarefas pt-BR (estilo *Poeta*) e *bits-per-byte* (`BPB`):** comparação reprodutível do `llama-khaos-0.1-br` (Base e SFT) contra referências abertas em pt-BR (como *TeenyTinyLlama*, *Tucano* e *slm-pt100m*), evitando comparações inválidas de perplexidade entre tokenizadores distintos.
+- **[30 — Benchmark ENEM Challenge (`0-shot`)](30-benchmark-enem.md)** — avaliação reprodutível via *log-likelihood* (`eduagarcia/enem_challenge`, `1.431` questões): **Modelo Base atingiu `28,09% ± 1,19%` (`acc_norm`) em `26,5 s`** (`+8,09 pp` acima do chute cego de `20%`), pronto para comparar com o SFT!
 
 ## Apêndice — Laboratório de Ideias *(pós-v1)*
 

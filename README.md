@@ -24,6 +24,7 @@ llama-khaos-0.1-br/
 ├── src/
 │   └── llama_khaos/
 │       ├── data/           # Download, limpeza e shards binários
+│       ├── eval/           # Benchmarks em pt-BR (ENEM Challenge 0-shot)
 │       ├── export/         # Conversão para Hugging Face / GGUF
 │       ├── model/          # Blocos Llama isolados + montagem geral
 │       ├── sft/            # Template de chat, máscara -100, bucketing e SFT
@@ -74,8 +75,9 @@ Hardware de referência usado no desenvolvimento:
   - Com `--compile` (Triton/Inductor): **`45k–49k tok/s`**, **`5,44 GiB` VRAM** (~`11–12 h` p/ `2B` tokens) — [`docs/20`](docs/20-treino-1-config.md) .. [`docs/23`](docs/23-treino-4-trainer.md)
 - [x] **Parte VI:** Geração (`scripts/generate.py`) + Exportação Hugging Face → GGUF validada ao vivo no `llama.cpp` (`192,65 MiB`, `104,37 tok/s` em CPU) — [`docs/24`](docs/24-etapa-6-geracao.md) .. [`docs/25`](docs/25-exportacao-hf-e-gguf.md)
 - [x] **Parte VII:** Pipeline completo de SFT em pt-BR (`Polygl0t/gigaverbo-v2-sft`, máscara `-100`, arrays compactos, *length bucketing*, `--resume`, `chat_template` Jinja2) — [`docs/26`](docs/26-sft-1-template-e-mascara.md) .. [`docs/28`](docs/28-sft-3-treino-sft.md)
-- [ ] **Parte VIII (execução em escala):** Pré-treinamento completo do **Modelo Base** na RTX 5060 Ti → GGUF Base → Execução do **SFT** → Comparação **Base vs. SFT**!
-- [ ] **Parte IX (Benchmark pós-SFT):** Avaliação padronizada em tarefas pt-BR (estilo *Poeta* / *bits-per-byte*) comparando `llama-khaos-0.1-br` (Base e SFT) com referências abertas em pt-BR (como *TeenyTinyLlama*, *Tucano* e *slm-pt100m*), sem misturar perplexidades de tokenizadores diferentes.
+- [x] **Parte VIII — Marco A (Modelo Base completo):** Pré-treinamento de **`~2,0B` tokens** concluído em **`12h 41m`** na RTX 5060 Ti (`val_loss = 2,8681`, `val_ppl = 17,6`, `0,976 BPB`) + GGUF Base (`f16` / `Q8_0`, **`1.387 tok/s`** em CUDA no `llama.cpp`) — [`docs/29`](docs/29-pretreino-resultados.md)
+- [ ] **Parte VIII — Marco B (SFT em escala):** Execução do SFT sobre `checkpoints/pretrain/best.pt` → GGUF **Chat/SFT** → Comparação lado a lado **Base vs. SFT**!
+- [ ] **Parte IX (Benchmark em pt-BR — Base vs. SFT):** **Modelo Base já avaliado no ENEM Challenge `0-shot` (`28,09% ± 1,19%` `acc_norm` em `1.431` questões, `+8,09 pp` acima do acaso)** — [`docs/30`](docs/30-benchmark-enem.md); falta repetir após o SFT e comparar lado a lado!
 
 ## Licença
 
