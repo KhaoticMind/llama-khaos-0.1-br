@@ -3,6 +3,10 @@
 Construindo, passo a passo e de forma didática, um modelo de linguagem de **~0.1B (100M) parâmetros**, nativamente em **português do Brasil (pt-BR)**, treinado **100% localmente**, com arquitetura compatível com o padrão **Llama** para exportação em **GGUF** e execução no **`llama.cpp`**.
 
 > Projeto aberto para estudo e reprodutibilidade: pré-treinamento (base) + SFT (instruções/chat), utilizando apenas dados 100% abertos.
+>
+> **Pesos e GGUF no Hugging Face Hub:**
+> - **Chat / SFT (pronto para conversar):** [`KhaoticMind/llama-khaos-0.1-br`](https://huggingface.co/KhaoticMind/llama-khaos-0.1-br)
+> - **Modelo Base (pré-treino puro, `2B` tokens):** [`KhaoticMind/llama-khaos-0.1-br-base`](https://huggingface.co/KhaoticMind/llama-khaos-0.1-br-base)
 
 ## Filosofia do Repositório
 
