@@ -29,13 +29,28 @@ def load_sft_examples(
     max_seq_len: int = 1_024,
     min_instruct_score: int = 4,
     max_examples: int | None = None,
+    max_per_file: list[int] | None = None,
 ) -> list[SFTExample]:
-    """Lê conversas de `.parquet`, filtra por qualidade/comprimento e compacta em NumPy."""
+    """Lê conversas de `.parquet`, filtra por qualidade/comprimento e compacta em NumPy.
+
+    Se `max_per_file` for fornecido (mesmo tamanho de `parquet_paths`), limita a quantidade
+    de exemplos lidos de cada arquivo — útil para balancear subconjuntos (ex.: 70% general,
+    20% summarization, 10% rewriting).
+    """
+    if max_per_file is not None and len(max_per_file) != len(parquet_paths):
+        raise ValueError(
+            f"max_per_file ({len(max_per_file)}) precisa ter o mesmo tamanho de "
+            f"parquet_paths ({len(parquet_paths)})."
+        )
+
     examples: list[SFTExample] = []
 
-    for path in parquet_paths:
+    for file_idx, path in enumerate(parquet_paths):
         if not path.exists():
             raise FileNotFoundError(f"Arquivo SFT não encontrado: {path}")
+
+        file_limit = max_per_file[file_idx] if max_per_file is not None else None
+        loaded_from_file = 0
 
         pf = pq.ParquetFile(path)
         cols = ["messages"]
@@ -46,6 +61,8 @@ def load_sft_examples(
         for batch in pf.iter_batches(batch_size=2048, columns=cols):
             rows = batch.to_pylist()
             for row in rows:
+                if file_limit is not None and loaded_from_file >= file_limit:
+                    break
                 if has_score:
                     score = row.get("instruct_int_score")
                     if score is None or int(score) < min_instruct_score:
@@ -64,8 +81,11 @@ def load_sft_examples(
                             np.asarray(y_ids, dtype=np.int32),
                         )
                     )
+                    loaded_from_file += 1
                     if max_examples is not None and len(examples) >= max_examples:
                         return examples
+            if file_limit is not None and loaded_from_file >= file_limit:
+                break
 
     return examples
 

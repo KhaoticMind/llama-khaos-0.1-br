@@ -67,12 +67,18 @@ def main() -> None:
     )
     print(
         f"\n=== Resultado Final ({res['num_questions']} questões | {res['elapsed_seconds']}s) ===\n"
-        f"  Chute cego (5 alternativas): {res['random_baseline_pct']:.2f}%\n"
-        f"  Acurácia bruta (`acc`):      {res['acc']:.2f}%\n"
-        f"  Acurácia norm (`acc_norm`):  {res['acc_norm']:.2f}% ± {res['acc_norm_se']:.2f}%\n"
-        f"  Truncadas (> {res['max_seq_len']} tok):    "
+        f"  Chute cego (5 alternativas):        {res['random_baseline_pct']:.2f}%\n"
+        f"  Baseline 'sempre a mais longa':     {res['longest_choice_baseline_pct']:.2f}%\n"
+        f"  Acurácia bruta (`acc`):             {res['acc']:.2f}%\n"
+        f"  Acurácia norm (`acc_norm`):         "
+        f"{res['acc_norm']:.2f}% ± {res['acc_norm_se']:.2f}%\n"
+        f"  Acurácia PMI (`acc_pmi`, s/ viés):  "
+        f"{res['acc_pmi']:.2f}% ± {res['acc_pmi_se']:.2f}%\n"
+        f"  Acurácia letra (`acc_letter` A..E): "
+        f"{res['acc_letter']:.2f}% ± {res['acc_letter_se']:.2f}%\n"
+        f"  Truncadas (> {res['max_seq_len']} tok):           "
         f"{res['truncated_questions']} ({res['truncated_pct']:.2f}%)\n"
-        f"  Relatório salvo em:          {args.output_json}"
+        f"  Relatório salvo em:                 {args.output_json}"
     )
 
 

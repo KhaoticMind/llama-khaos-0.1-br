@@ -37,6 +37,7 @@ class SFTConfig:
     max_seq_len: int = 1_024
     min_instruct_score: int = 4
     max_examples: int | None = None
+    max_per_file: list[int] | None = None
     val_ratio: float = 0.02
 
     # SFT usa LR bem menor que o pré-treino (5e-5 vs. 6e-4) para refinar sem "apagar" o base
@@ -163,6 +164,7 @@ def run_sft(sft_cfg: SFTConfig, resume_from: Path | None = None) -> dict:
         max_seq_len=sft_cfg.max_seq_len,
         min_instruct_score=sft_cfg.min_instruct_score,
         max_examples=sft_cfg.max_examples,
+        max_per_file=sft_cfg.max_per_file,
     )
     train_examples, val_examples = split_train_val(
         examples, val_ratio=sft_cfg.val_ratio, seed=sft_cfg.seed

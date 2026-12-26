@@ -76,8 +76,8 @@ Hardware de referência usado no desenvolvimento:
 - [x] **Parte VI:** Geração (`scripts/generate.py`) + Exportação Hugging Face → GGUF validada ao vivo no `llama.cpp` (`192,65 MiB`, `104,37 tok/s` em CPU) — [`docs/24`](docs/24-etapa-6-geracao.md) .. [`docs/25`](docs/25-exportacao-hf-e-gguf.md)
 - [x] **Parte VII:** Pipeline completo de SFT em pt-BR (`Polygl0t/gigaverbo-v2-sft`, máscara `-100`, arrays compactos, *length bucketing*, `--resume`, `chat_template` Jinja2) — [`docs/26`](docs/26-sft-1-template-e-mascara.md) .. [`docs/28`](docs/28-sft-3-treino-sft.md)
 - [x] **Parte VIII — Marco A (Modelo Base completo):** Pré-treinamento de **`~2,0B` tokens** concluído em **`12h 41m`** na RTX 5060 Ti (`val_loss = 2,8681`, `val_ppl = 17,6`, `0,976 BPB`) + GGUF Base (`f16` / `Q8_0`, **`1.387 tok/s`** em CUDA no `llama.cpp`) — [`docs/29`](docs/29-pretreino-resultados.md)
-- [ ] **Parte VIII — Marco B (SFT em escala):** Execução do SFT sobre `checkpoints/pretrain/best.pt` → GGUF **Chat/SFT** → Comparação lado a lado **Base vs. SFT**!
-- [ ] **Parte IX (Benchmark em pt-BR — Base vs. SFT):** **Modelo Base já avaliado no ENEM Challenge `0-shot` (`28,09% ± 1,19%` `acc_norm` em `1.431` questões, `+8,09 pp` acima do acaso)** — [`docs/30`](docs/30-benchmark-enem.md); falta repetir após o SFT e comparar lado a lado!
+- [x] **Parte VIII — Marco B (SFT completo):** `100.000` conversas balanceadas em pt-BR (`70% general`, `20% summarization`, `10% rewriting`) × `2` épocas em **`45m 34s`** (`val_loss = 1,7737`) + GGUF Chat/SFT (`Q8_0`, `102,08 MiB`, **`357 tok/s`** em CPU no `llama-cli`) — [`docs/31`](docs/31-sft-resultados-e-comparacao.md)
+- [x] **Parte IX (Benchmark em pt-BR — Base vs. SFT):** ENEM Challenge `0-shot` (`1.431` questões) auditado com 4 métricas — **Base `acc_pmi = 23,83%`** vs. **SFT `acc_pmi = 23,48%`** (zero *catastrophic forgetting*!) e `acc_letter` subindo `17,68% → 19,43%` — [`docs/30`](docs/30-benchmark-enem.md)
 
 ## Licença
 

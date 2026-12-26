@@ -89,4 +89,6 @@ def test_evaluate_enem_0shot_runs_end_to_end_on_tiny_hf_model(tmp_path: Path) ->
     assert res["truncated_questions"] == 1  # a segunda questão passou de 64 tokens
     assert 0.0 <= res["acc"] <= 100.0
     assert 0.0 <= res["acc_norm"] <= 100.0
+    assert 0.0 <= res["acc_pmi"] <= 100.0
+    assert 0.0 <= res["acc_letter"] <= 100.0
     assert out_json.exists()

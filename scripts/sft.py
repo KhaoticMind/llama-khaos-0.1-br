@@ -49,8 +49,17 @@ def main() -> None:
         "--max-examples",
         type=int,
         default=None,
-        help="Opcional: limita quantidade de conversas (útil para smoke tests).",
+        help="Opcional: limita quantidade total de conversas.",
     )
+    parser.add_argument(
+        "--max-per-file",
+        type=int,
+        nargs="+",
+        default=None,
+        help="Opcional: limite por arquivo em --sft-parquets (para balancear subconjuntos).",
+    )
+    parser.add_argument("--eval-interval", type=int, default=100, help="Passos entre validações.")
+    parser.add_argument("--log-interval", type=int, default=10, help="Passos entre logs.")
     parser.add_argument("--device", type=str, default="cuda", help="Dispositivo ('cuda' ou 'cpu').")
     parser.add_argument(
         "--resume",
@@ -72,6 +81,9 @@ def main() -> None:
         min_lr=args.max_lr * 0.1,
         min_instruct_score=args.min_instruct_score,
         max_examples=args.max_examples,
+        max_per_file=args.max_per_file,
+        eval_interval=args.eval_interval,
+        log_interval=args.log_interval,
         device=args.device,
     )
     summary = run_sft(cfg, resume_from=args.resume)
